@@ -1,0 +1,17 @@
+scope,bug,violations,tool,witness
+safe,0,0,tlc,-
+safe,0,0,z3,-
+safe,1,0,tlc,-
+safe,1,0,z3,-
+safe,2,0,tlc,-
+safe,2,0,z3,-
+safe,3,1,tlc,1 True True True
+safe,3,1,z3,1 True True True
+full,0,0,tlc,-
+full,0,0,z3,-
+full,1,8,tlc,1 False False False
+full,1,8,z3,1 True True True
+full,2,4,tlc,2 False False False
+full,2,4,z3,2 False True True
+full,3,1,tlc,1 True True True
+full,3,1,z3,1 True True True

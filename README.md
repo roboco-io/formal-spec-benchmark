@@ -4,7 +4,9 @@ LLM이 자연어 규칙을 형식 명세로 옮길 때 모델과 reasoning effor
 
 ## EXP-002 · 계좌 판정식 생성
 
-[결과 대시보드](https://roboco.io/formal-spec-benchmark/)에서 언어별 첫 시도 통과율과 수정에 든 시간·토큰을 비교할 수 있다. 결과 칸을 선택하면 실행 기록이나 수정 이유를 볼 수 있다.
+[실험 해설](https://roboco.io/formal-spec-benchmark/)은 추론 강도를 바꿨을 때 어떤 결과가 달라졌는지 설명한다. 각 사례에서 해당 모델의 실행 기록으로 바로 이동할 수 있다.
+
+[SMT-LIB 결과](https://roboco.io/formal-spec-benchmark/results.html?lang=smt)와 [TLA+ 결과](https://roboco.io/formal-spec-benchmark/results.html?lang=tla)에서 모델과 추론 강도를 선택하고 시도 횟수, 누적 시간, 출력 토큰으로 정렬할 수 있다. 시도 횟수를 누르면 각 답변의 측정값과 검증 결과가 펼쳐진다. CSV에는 현재 선택한 조합이 표의 정렬 순서로 담긴다. [전체 36개 조합](https://roboco.io/formal-spec-benchmark/results.html?lang=all)도 한 번에 볼 수 있다.
 
 같은 모델과 언어에서 low와 high를 한 쌍으로 비교했다. SMT-LIB의 첫 시도 통과 수는 low 7/9, high 9/9였고 TLA+는 low 9/9, high 8/9였다. 두 설정 모두 첫 시도에 통과한 15쌍 중 13쌍에서 high의 생성 시간이 더 길었다. 한 과제를 조합별로 한 번씩 실행한 관측 결과다.
 

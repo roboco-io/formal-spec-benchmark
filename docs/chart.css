@@ -1,0 +1,195 @@
+#matrix {
+  table-layout: fixed;
+}
+#matrix :is(th, td) {
+  text-align: center;
+  padding: 9px 3px;
+}
+#matrix tr:first-child th[rowspan],
+#matrix tbody th {
+  width: 29%;
+  text-align: left;
+  padding-left: 14px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#matrix thead tr:first-child th[colspan] {
+  border-left: 1px solid light-dark(#ccd7e2, #354867);
+}
+#matrix td {
+  color: light-dark(#51677c, #b6cae1);
+}
+#matrix a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 5px 9px;
+}
+#compare {
+  --columns: 175px 54px 85px minmax(0, 1fr) 115px 108px;
+  --rule: light-dark(#dce5ee, #31425c);
+  margin: 14px 0 10px;
+  background: light-dark(white, #152338);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+}
+#compare.single {
+  --columns: 175px 54px 85px minmax(0, 1fr) 115px;
+}
+.pair,
+.compare-head,
+.measure {
+  display: grid;
+  align-items: center;
+  font-size: 14px;
+}
+.pair,
+.compare-head {
+  grid-template-columns: var(--columns);
+  padding: 9px 18px;
+}
+.pair {
+  border-top: 1px solid var(--rule);
+}
+.pair:hover {
+  background: light-dark(#f5f9ff, #1b304d);
+}
+.pair > strong {
+  grid-column: 1;
+  grid-row: 1/3;
+}
+.pair .delta {
+  grid-column: 6;
+  text-align: right;
+  font-weight: 600;
+}
+.compare-head {
+  font-size: 13px;
+  background: light-dark(#e9eff7, #203451);
+  font-weight: 600;
+  border-radius: 7px 7px 0 0;
+}
+.compare-head span:nth-child(n + 5) {
+  text-align: right;
+}
+.measure {
+  grid-template-columns: subgrid;
+  grid-column: 2/6;
+  line-height: 1.8;
+}
+.measure strong {
+  text-align: right;
+}
+.measure a {
+  color: light-dark(#974002, #ffbd76);
+  text-underline-offset: 3px;
+}
+.track {
+  display: flex;
+  background: light-dark(#eef2f8, #293c54);
+  height: 12px;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.track div,
+.bar-key i {
+  background: light-dark(#2860c9, #77b2ff);
+}
+.bar-key {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.bar-key i {
+  width: 18px;
+  height: 11px;
+  border-radius: 2px;
+}
+.bar-key i + i {
+  margin-left: 8px;
+}
+.bar-key .overhead,
+.track .overhead {
+  background: repeating-linear-gradient(-45deg, #ffcc8d 0 3px, #bb600e 3px 5px);
+}
+#mobile-key,
+.delta span {
+  display: none;
+}
+@media (max-width: 830px) {
+  #compare {
+    --columns: 145px 42px 77px minmax(0, 1fr) 97px 82px;
+  }
+  #compare.single {
+    --columns: 145px 42px 77px minmax(0, 1fr) 97px;
+  }
+  .pair,
+  .compare-head {
+    padding: 8px 10px;
+  }
+  .pair,
+  .measure,
+  .compare-head {
+    font-size: 13px;
+  }
+}
+@media (max-width: 700px) {
+  #mobile-key {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+  }
+  #compare,
+  #compare.single {
+    --columns: 1fr auto;
+  }
+  .pair > strong {
+    grid-row: 1;
+    padding: 2px 0 6px;
+  }
+  .pair .delta {
+    grid-column: 2;
+  }
+  .delta span {
+    display: inline;
+    font-size: 12px;
+    font-weight: 400;
+  }
+  .measure {
+    grid-column: 1/-1;
+    grid-template-columns: 38px 45px 1fr 75px;
+  }
+  .measure a,
+  .measure > span {
+    font-size: 12px;
+  }
+  .compare-head {
+    display: none;
+  }
+  .bar-key {
+    justify-content: end;
+  }
+}
+#paired {
+  color: inherit;
+  font-weight: 600;
+  margin: 10px 0;
+}
+#paired:empty {
+  display: none;
+}
+@media (max-width: 620px) {
+  #matrix :is(td, th) {
+    font-size: 12px;
+    padding: 8px 2px;
+    overflow-wrap: anywhere;
+  }
+  #matrix td a {
+    padding: 3px 0;
+  }
+  #matrix tbody th,
+  #matrix tr:first-child th[rowspan] {
+    padding-left: 5px;
+  }
+}

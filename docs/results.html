@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="icon" href="favicon.svg" />
+  <title>결과 데이터 · 형식 명세 벤치마크 · Roboco</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta
+    name="description"
+    content="9개 LLM의 TLA+와 SMT-LIB 판정식 생성 결과를 추론 강도별로 비교합니다."
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:title" content="결과 데이터 · 형식 명세 벤치마크" />
+  <meta
+    property="og:description"
+    content="9개 모델, 36개 조합의 첫 시도와 수정 후 통과율을 비교합니다."
+  />
+  <meta
+    property="og:url"
+    content="https://roboco.io/formal-spec-benchmark/results.html"
+  />
+  <meta
+    property="og:image"
+    content="https://roboco.io/formal-spec-benchmark/thumbnail.png?v=9"
+  />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta
+    property="og:image:alt"
+    content="형식 명세 벤치마크 결과. 첫 시도 33개, 수정 후 36개 조합 통과"
+  />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta
+    name="twitter:image"
+    content="https://roboco.io/formal-spec-benchmark/thumbnail.png?v=9"
+  />
+  <script>
+    try {
+      const saved = localStorage.getItem("roboco-spec-theme");
+      if (["light", "dark"].includes(saved))
+        document.documentElement.dataset.theme = saved;
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="style.css?v=7" />
+  <link rel="stylesheet" href="chart.css" />
+  <header>
+    <a class="brand" href="./"
+      ><img src="roboco-logo.svg" alt="로보코" width="58" height="45" />
+      Research</a
+    >
+    <nav aria-label="벤치마크">
+      <a href="./">실험 해설</a>
+      <a href="results.html" aria-current="page">결과 데이터</a>
+    </nav>
+    <div class="links">
+      <a href="https://github.com/roboco-io/formal-spec-benchmark">GitHub ↗</a>
+      <select id="theme" aria-label="화면 테마">
+        <option value="system">시스템</option>
+        <option value="light">라이트</option>
+        <option value="dark">다크</option>
+      </select>
+    </div>
+  </header>
+  <script src="theme.js"></script>
+
+  <main class="results">
+    <div class="kicker">형식 명세 벤치마크　·　EXP-002　·　2026.12.22</div>
+    <div class="heading">
+      <h1>결과 데이터</h1>
+      <button type="button" id="download">CSV 다운로드 ↓</button>
+    </div>
+    <div class="views">
+      <div id="language" role="group" aria-label="형식 언어">
+        <button data-lang="smt">SMT-LIB</button
+        ><button data-lang="tla">TLA+</button
+        ><button data-lang="all">전체</button>
+      </div>
+      <div id="mode" role="group" aria-label="표시 방식">
+        <button data-view="table">표</button
+        ><button data-view="chart">차트</button>
+      </div>
+    </div>
+    <div id="filters">
+      <details id="picker">
+        <summary id="picked">모델 전체</summary>
+        <div class="menu">
+          <div>
+            <strong>모델 선택</strong><button id="clear">전체 보기</button>
+          </div>
+          <div id="choices"></div>
+          <button id="done">닫기</button>
+        </div>
+      </details>
+      <select id="effort" aria-label="추론 강도">
+        <option value="">추론 강도 전체</option>
+        <option value="low">low</option>
+        <option value="high">high</option>
+      </select>
+      <button id="reset">초기화</button>
+      <span id="count" aria-live="polite"></span>
+    </div>
+    <section id="table-panel" aria-label="언어별 측정값">
+      <p class="hint">
+        열 제목을 누르면 정렬됩니다. 시도 횟수를 누르면 각 답변의 검증 결과를 볼
+        수 있습니다.
+      </p>
+      <table id="sheet">
+        <thead>
+          <tr>
+            <th scope="col"><button data-sort="model">모델</button></th>
+            <th scope="col" class="lang">
+              <button data-sort="language">언어</button>
+            </th>
+            <th scope="col"><button data-sort="effort">추론 강도</button></th>
+            <th scope="col"><button data-sort="attempts">시도</button></th>
+            <th scope="col"><button data-sort="seconds">누적 시간</button></th>
+            <th scope="col"><button data-sort="tokens">출력 토큰</button></th>
+          </tr>
+        </thead>
+        <tbody id="records"></tbody>
+      </table>
+    </section>
+    <section id="chart-panel" aria-labelledby="compare-title" hidden>
+      <div class="heading">
+        <h2 id="compare-title">모델별 통과율과 생성 시간</h2>
+        <select id="metric" aria-label="비교 지표">
+          <option value="seconds">평균 생성 시간</option>
+          <option value="tokens">평균 출력 토큰</option>
+          <option value="rate">첫 시도 통과율</option>
+          <option value="matrix">수정 횟수</option>
+        </select>
+      </div>
+      <div id="costs">
+        <p id="paired"></p>
+        <p id="basis"></p>
+        <div id="mobile-key"></div>
+        <div id="compare"></div>
+        <p id="finding"></p>
+      </div>
+      <div id="attempts" hidden>
+        <p id="outcome"></p>
+        <table id="matrix" aria-label="모델별 수정 횟수"></table>
+      </div>
+    </section>
+    <footer>
+      <p>
+        누적 시간과 출력 토큰은 첫 답변과 수정 답변의 합계입니다. 검증 시간은
+        제외했습니다. 도구별 토큰 집계 방식이 달라 요금 비교에는 적합하지
+        않습니다.
+      </p>
+      <a href="./#method">실험 방법 보기</a>
+    </footer>
+  </main>
+  <script src="data.js?v=11"></script>
+  <script src="chart.js"></script>
+  <script src="view.js?v=7"></script>
+</html>

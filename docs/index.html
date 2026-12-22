@@ -39,41 +39,127 @@
         document.documentElement.dataset.theme = saved;
     } catch {}
   </script>
-  <link rel="stylesheet" href="style.css?v=6" />
+  <link rel="stylesheet" href="style.css?v=7" />
   <header>
-    <strong
-      ><img src="roboco-logo.svg" alt="로보코" width="74" height="57" />
-      Research</strong
+    <a class="brand" href="./"
+      ><img src="roboco-logo.svg" alt="로보코" width="58" height="45" />
+      Research</a
     >
-    <select id="theme" aria-label="화면 테마">
-      <option value="system">시스템</option>
-      <option value="light">라이트</option>
-      <option value="dark">다크</option>
-    </select>
-    <a href="https://github.com/roboco-io/formal-spec-benchmark">GitHub ↗</a>
-  </header>
-  <main>
-    <div class="title">
-      <h1>형식 명세 벤치마크</h1>
-      <span class="tag">EXP-002　2026.12.22</span>
+    <nav aria-label="벤치마크">
+      <a href="./" aria-current="page">실험 해설</a>
+      <a href="results.html">결과 데이터</a>
+    </nav>
+    <div class="links">
+      <a href="https://github.com/roboco-io/formal-spec-benchmark">GitHub ↗</a>
+      <select id="theme" aria-label="화면 테마">
+        <option value="system">시스템</option>
+        <option value="light">라이트</option>
+        <option value="dark">다크</option>
+      </select>
     </div>
-    <section class="intro" aria-label="실험 소개">
-      <p class="question">
-        추론 강도를 높이면 AI가 업무 규칙을 더 정확하게 옮기고, 수정에 드는
-        시간도 줄어들까요?
+  </header>
+  <script src="theme.js"></script>
+
+  <main class="report">
+    <article>
+      <div class="kicker">형식 명세 벤치마크　·　EXP-002　·　2026.12.22</div>
+      <h1>추론 강도를 높이면 첫 답변이 더 정확할까?</h1>
+      <p class="lead">
+        18건 중 첫 답변으로 통과한 건수는
+        <strong>low에서 16건, high에서 17건</strong>이었습니다. 수정을 허용하자
+        두 설정 모두 18건을 통과했습니다. 그렇다면 처음부터 추론 강도를 높이는
+        편이 더 빨랐을까요?
       </p>
       <p>
-        GPT·Claude·Gemini 계열 모델 9개에 계좌 심사 규칙 7개를 영어로
-        제시했습니다. 각 모델이 두 형식 언어(SMT-LIB, TLA+)로 판정식을 작성할 때
-        추론 강도(low, high)에 따라 첫 시도 통과율과 생성 시간, 출력 토큰 수가
-        어떻게 달라지는지 비교했습니다.
+        GPT·Claude·Gemini 계열 모델 9개에 계좌 심사 규칙 7개를 영어로 주고, 두
+        형식 언어(SMT-LIB, TLA+)로 판정식을 작성하게 했습니다. 모델과 언어가
+        같은 18개 조합을 낮은 추론 강도(low)와 높은 추론 강도(high)로 한 번씩
+        실행했습니다.
       </p>
       <p>
-        지정한 문법을 지키고 6,912가지 입력을 모두 맞혀야 통과합니다. 실패하면
-        검증 결과를 주고 최대 두 번까지 수정을 요청했습니다.
+        지정한 문법을 지키고 6,912가지 입력을 모두 맞혀야 통과입니다. 실패하면
+        검증 결과를 알려 주고 최대 두 번 더 시도하게 했습니다.
+      </p>
+      <div class="jump">
+        <a class="primary" href="results.html">언어별 결과 비교하기 →</a
+        ><a href="#method" id="method-link">실험 방법 보기 ↓</a>
+      </div>
+      <h2>두 언어에서 결과가 엇갈렸습니다</h2>
+      <p>
+        SMT-LIB에서는 GPT-6 Sol과 Claude Fable 5.2가 low에서 한 번 이상 고쳤고,
+        high에서는 곧바로 통과했습니다. TLA+에서는 반대였습니다. low에서 아홉
+        모델이 모두 통과했지만, high에서 GPT-6 Luna가 논리식의 괄호를
+        빠뜨렸습니다.
+      </p>
+      <figure id="first-pass">
+        <figcaption>
+          첫 답변으로 통과한 모델 수 <span>언어별 9개 모델</span>
+        </figcaption>
+        <div id="languages"></div>
+        <p class="key">
+          ✓ 첫 답변 통과　↻ 수정 후 통과　·　칸을 누르면 실행 기록이 열립니다.
+        </p>
+      </figure>
+      <h2>첫 답변이 빨라도 최종 답변은 늦을 수 있습니다</h2>
+      <p>
+        GPT-6 Sol이 SMT-LIB 식을 처음 작성하는 데 low에서 5.93초가 걸렸습니다.
+        닫는 괄호가 하나 빠졌고, 두 번째 답은 문법을 통과했지만 42개 입력에서
+        틀렸습니다. 반례를 보고 세 번째에 통과하기까지
+        <strong>총 22.97초</strong>가 걸렸습니다.
+      </p>
+      <p>
+        high에서는 첫 답변이 나오기까지 13.61초가 걸렸지만 그대로 통과했습니다.
+        수정 시간까지 합치면 high가 9.36초 빨랐고 출력 토큰도 547개에서 523개로
+        줄었습니다.
+      </p>
+      <a class="evidence" href="results.html?lang=smt&amp;model=gpt-6-sol"
+        >GPT-6 Sol의 두 실행 비교 →</a
+      >
+      <h2>수정이 필요 없을 때는 어땠을까요?</h2>
+      <p>
+        같은 모델과 언어로 짝지은 18쌍 중 15쌍은 low와 high가 모두 첫 시도에
+        통과했습니다. 이 중
+        <strong>13쌍은 high가 더 오래 걸렸습니다.</strong> 차이의 크기는 모델에
+        따라 달랐습니다.
+      </p>
+      <p>
+        가령 TLA+에서 Gemini Carbon은 low 8.85초, high 79.63초였습니다. 반면
+        GPT-6.2 Astra는 low 8.86초, high 8.37초로 두 설정의 차이가
+        0.49초였습니다. 네 답변 모두 6,912개 입력을 정확히 판정했습니다.
+      </p>
+      <a
+        class="evidence"
+        href="results.html?lang=tla&amp;model=gemini-4-carbon,gpt-6.2-astra"
+        >Carbon과 Astra의 TLA+ 기록 비교 →</a
+      >
+      <h2>형식 위반도 첫 시도 실패로 집계했습니다</h2>
+      <p>
+        Claude Fable 5.2가 low에서 만든 첫 SMT-LIB 식에는 허용 목록에 없는 상수
+        <code>false</code>가 들어갔습니다. 형식 검사에서 탈락했지만, 이 식을
+        Z3에서 별도로 실행하자 6,912건이 모두 정답이었습니다. 이 실험의
+        통과율에는 업무 규칙을 이해하는 능력과 출력 제약을 따르는 능력이 함께
+        반영됩니다.
+      </p>
+      <a
+        class="evidence"
+        href="results.html?lang=smt&amp;model=claude-fable-5-2"
+        >Fable의 수정 전후 기록 보기 →</a
+      >
+      <h2>이 결과를 어떻게 활용할까요?</h2>
+      <p>
+        검증기로 오답을 바로 확인할 수 있다면, 먼저 low로 시도하고 실패한
+        경우에만 재시도하는 방식과 처음부터 high를 쓰는 방식을 비교해 볼
+        만합니다. 이때는 첫 답변 시간보다
+        <strong>통과할 때까지 걸린 누적 시간과 출력 토큰</strong>을 함께 보는
+        편이 유용합니다.
+      </p>
+      <p>
+        이번 실험은 한 문제를 36개 조합에서 한 번씩 실행했습니다. 실행 시간에는
+        도구와 네트워크 상태도 영향을 줍니다. 이 결과만으로 모델 순위를 매기거나
+        다른 과제에서도 같은 차이가 난다고 단정하기 어렵습니다.
       </p>
       <details id="method">
-        <summary>예시로 보는 심사 규칙과 채점 방법</summary>
+        <summary>계좌 심사 예시와 채점 방법</summary>
         <div class="example">
           <h2>두 규칙에 동시에 해당하면 어떤 결과가 맞을까요?</h2>
           <p>
@@ -135,108 +221,14 @@
           >
         </p>
       </details>
-    </section>
-    <form id="filters" aria-label="비교 범위">
-      <label
-        >실행 도구<select id="cli">
-          <option value="">전체</option>
-          <option value="codex">Codex</option>
-          <option value="claude">Claude Code</option>
-          <option value="agy">AGY</option>
-        </select></label
-      >
-      <label
-        >언어<select id="language">
-          <option value="">전체</option>
-          <option>SMT-LIB</option>
-          <option>TLA+</option>
-        </select></label
-      >
-      <label
-        >추론 강도<select id="effort">
-          <option value="">전체</option>
-          <option>low</option>
-          <option>high</option>
-        </select></label
-      >
-      <button type="reset">초기화</button>
-    </form>
-    <section id="summary" aria-labelledby="result-title">
-      <div class="heading">
-        <h2 id="result-title">언어별 첫 시도 통과</h2>
-        <div class="legend">
-          <span><i>✓</i> 첫 답변 통과</span><span><i>↻</i> 수정 필요</span>
-        </div>
-      </div>
-      <div id="languages"></div>
-      <div id="totals" aria-live="polite"></div>
-    </section>
-    <p class="caption">
-      같은 열은 같은 모델입니다. 칸을 누르면 해당 실행 기록이나 수정 이유로
-      이동합니다. 각 조합을 한 번씩 실행해 모델별 성능을 일반화하기는
-      어렵습니다.
-    </p>
-    <section aria-labelledby="compare-title" id="costs">
-      <div class="heading">
-        <h2 id="compare-title">모델별 정확도와 생성 시간</h2>
-        <select id="metric" aria-label="비교 지표">
-          <option value="seconds">평균 생성 시간</option>
-          <option value="tokens">평균 출력 토큰</option>
-          <option value="rate">첫 시도 통과율</option>
-        </select>
-      </div>
-      <p id="paired" aria-live="polite"></p>
-      <p id="basis"></p>
-      <div id="mobile-key"></div>
-      <div id="compare" aria-live="polite"></div>
-      <p id="finding"></p>
-    </section>
-    <section id="attempts" aria-labelledby="attempt-title">
-      <div class="heading">
-        <h2 id="attempt-title">통과까지 몇 번 수정했나요?</h2>
-      </div>
-      <p id="outcome" aria-live="polite"></p>
-      <div class="scroll">
-        <table id="matrix" aria-labelledby="attempt-title"></table>
-      </div>
-      <div id="reasons"></div>
-    </section>
-
-    <div class="heading">
-      <h2>실행 기록</h2>
-      <label
-        >정렬
-        <select id="order">
-          <option value="">기본</option>
-          <option value="seconds">시간순</option>
-          <option value="tokens">출력 토큰순</option>
-        </select></label
-      >
-    </div>
-    <p>시도 번호를 누르면 해당 판정식과 검증 결과를 볼 수 있습니다.</p>
-    <div class="scroll">
-      <table>
-        <thead>
-          <tr>
-            <th>모델</th>
-            <th>추론 강도</th>
-            <th>언어</th>
-            <th>시도</th>
-            <th>누적 시간</th>
-            <th>출력 토큰</th>
-          </tr>
-        </thead>
-        <tbody id="records"></tbody>
-      </table>
-    </div>
-    <footer>
-      시간은 검증을 제외한 CLI 호출의 합계입니다. 도구마다 시스템 지시문과 토큰
-      집계 방식이 달라 출력 토큰만으로 비용을 비교할 수 없습니다.
-      <a href="https://github.com/roboco-io/formal-spec-benchmark#readme"
-        >실험 방법과 한계 ↗</a
-      >
-    </footer>
+      <footer>
+        <a class="primary" href="results.html?lang=all">전체 36개 기록 보기 →</a
+        ><a href="https://github.com/roboco-io/formal-spec-benchmark#readme"
+          >실험 문서 ↗</a
+        >
+      </footer>
+    </article>
   </main>
-  <script src="data.js?v=10"></script>
-  <script src="view.js?v=6"></script>
+  <script src="data.js?v=11"></script>
+  <script src="report.js"></script>
 </html>

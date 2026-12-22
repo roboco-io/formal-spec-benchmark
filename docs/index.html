@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>형식 명세 벤치마크 · Roboco</title>
+  <link rel="stylesheet" href="style.css" />
+  <header>
+    <strong><span>∀</span> Roboco Research</strong
+    ><a href="https://github.com/roboco-io/formal-spec-benchmark">GitHub ↗</a>
+  </header>
+  <main>
+    <p class="tag">EXP-002 &nbsp; / &nbsp; 2026.12.22</p>
+    <h1>형식 명세 벤치마크</h1>
+    <p>
+      계좌 판정 규칙 7개를 한 식으로 작성하는 과제입니다. 6,912개 입력에서 모두
+      정답이면 통과합니다.
+    </p>
+    <form id="filters">
+      <label
+        >실행 도구<select id="cli">
+          <option value="">전체</option>
+          <option value="codex">Codex</option>
+          <option value="claude">Claude Code</option>
+          <option value="agy">AGY</option>
+        </select></label
+      >
+      <label
+        >언어<select id="language">
+          <option value="">전체</option>
+          <option>SMT-LIB</option>
+          <option>TLA+</option>
+        </select></label
+      >
+      <label
+        >Effort<select id="effort">
+          <option value="">전체</option>
+          <option>low</option>
+          <option>high</option>
+        </select></label
+      >
+      <button type="reset">초기화</button>
+    </form>
+    <section id="summary" aria-live="polite"></section>
+    <div class="heading">
+      <h2>모델별 통과 시점</h2>
+      <div>
+        <i></i> 첫 시도　<i class="retry"></i> 수정 후　<i class="fail"></i>
+        실패
+      </div>
+    </div>
+    <div id="plot"></div>
+    <p>
+      조합별 1회 측정했습니다. 같은 문제를 여러 설정에서 푼 결과이므로 모델
+      순위로 해석하기 어렵습니다.
+    </p>
+    <div class="heading">
+      <h2>실행 기록</h2>
+      <label
+        >정렬
+        <select id="order">
+          <option value="">기본</option>
+          <option value="seconds">시간순</option>
+          <option value="tokens">출력 토큰순</option>
+        </select></label
+      >
+    </div>
+    <p>시도 번호를 누르면 해당 판정식과 검증 결과를 볼 수 있습니다.</p>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>모델</th>
+            <th>Effort</th>
+            <th>언어</th>
+            <th>시도</th>
+            <th>누적 시간</th>
+            <th>출력 토큰</th>
+          </tr>
+        </thead>
+        <tbody id="records"></tbody>
+      </table>
+    </div>
+    <footer>
+      시간은 검증을 제외한 CLI 호출의 합계입니다. 도구마다 시스템 지시문과 토큰
+      집계 방식이 달라 출력 토큰만으로 비용을 비교할 수 없습니다.
+      <a href="https://github.com/roboco-io/formal-spec-benchmark#readme"
+        >실험 방법과 한계 ↗</a
+      >
+    </footer>
+  </main>
+  <script src="data.js"></script>
+  <script src="view.js"></script>
+</html>

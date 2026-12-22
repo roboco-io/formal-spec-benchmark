@@ -8,7 +8,7 @@ LLM이 자연어 규칙을 형식 명세로 옮길 때 모델과 reasoning effor
 
 ### 구독 계정으로 실행한 헤드리스 실험
 
-총 24개 조합 중 22개가 첫 시도에 통과했다. low와 high는 각각 11/12였다. 수정 후에는 모두 통과했다. 각 모델과 effort의 두 과제는 SMT-LIB와 TLA+다.
+총 36개 조합 중 33개가 첫 시도에 통과했다. low는 16/18, high는 17/18이었다. 수정 후에는 모두 통과했다. 각 모델과 effort의 두 과제는 SMT-LIB와 TLA+다.
 
 | 모델 | effort | 첫 통과 | 최종 통과 | 누적 출력 토큰 | 생성 시간 합계(초) |
 |---|---|---:|---:|---:|---:|
@@ -16,6 +16,8 @@ LLM이 자연어 규칙을 형식 명세로 옮길 때 모델과 reasoning effor
 | GPT-6 Luna | high | 1/2 | 2/2 | 545 | 23.94 |
 | GPT-6 Sol | low | 1/2 | 2/2 | 635 | 29.27 |
 | GPT-6 Sol | high | 2/2 | 2/2 | 673 | 20.59 |
+| GPT-6.2 Astra | low | 2/2 | 2/2 | 194 | 16.38 |
+| GPT-6.2 Astra | high | 2/2 | 2/2 | 217 | 16.02 |
 | Gemini Neon | low | 2/2 | 2/2 | 1475 | 25.69 |
 | Gemini Neon | high | 2/2 | 2/2 | 3644 | 38.49 |
 | Gemini Carbon | low | 2/2 | 2/2 | 173 | 18.57 |
@@ -24,6 +26,12 @@ LLM이 자연어 규칙을 형식 명세로 옮길 때 모델과 reasoning effor
 | Claude Sonnet 5.5 | high | 2/2 | 2/2 | 1108 | 18.81 |
 | Claude Opus 5.5 | low | 2/2 | 2/2 | 335 | 14.19 |
 | Claude Opus 5.5 | high | 2/2 | 2/2 | 631 | 15.91 |
+| Claude Sonnet 5.6 | low | 2/2 | 2/2 | 309 | 13.60 |
+| Claude Sonnet 5.6 | high | 2/2 | 2/2 | 634 | 15.39 |
+| Claude Fable 5.2 | low | 1/2 | 2/2 | 730 | 23.92 |
+| Claude Fable 5.2 | high | 2/2 | 2/2 | 1311 | 22.07 |
+
+추가 실험에서 Claude Code가 보고한 모델 ID는 Sonnet 5.6과 Fable 5.2의 각 요청과 일치했다. GPT-6.2 Astra는 Codex에 전달한 모델 ID를 기준으로 표시했다. 네 호출에서 모두 reasoning_output_tokens가 0으로 기록돼 요청한 effort별 내부 추론량은 확인할 수 없다.
 
 기존 Codex 결과에 Claude Code 2.1.354와 AGY 1.6.1을 추가했다. 두 CLI는 각자 로그인된 계정을 사용했다. AGY에서는 Gemini 사용 한도를 확인했으며 구독 상품명은 확인하지 않았다.
 Claude에는 모델 ID와 effort를 별도로 전달했고 AGY에는 effort가 포함된 모델 ID를 전달했다. AGY의 응답에는 실제 모델 ID가 없었다.
@@ -51,6 +59,8 @@ low와 high 모두 첫 시도에 4건 중 3건을 통과했다. 각 조합을 �
 
 ### 실패 사례
 
+- [Fable 5.2 low의 첫 SMT-LIB 식](exp002/runs/claude-fable-5-2-low-smt/1.json)은 과제의 허용 목록에 없는 불리언 상수 `false`를 사용했다. 형식 위반으로 처리했다. 별도 확인에서 Z3는 이 식을 실행했고 6,912건 모두 정답이었다. 두 번째 답은 형식과 의미를 모두 충족했다.
+
 - [Luna high의 첫 TLA+ 식](exp002/runs/gpt-6-luna-high-tla/1.json)은 마지막 조건에서 논리곱과 논리합을 괄호 없이 섞었다. 두 번째 식은 괄호를 추가했다.
 - [Sol low의 첫 SMT-LIB 식](exp002/runs/gpt-6-sol-low-smt/1.json)은 닫는 괄호가 하나 부족했다.
   [두 번째 식](exp002/runs/gpt-6-sol-low-smt/2.json)은 실행됐지만 납부액과 환급액이 모두 0일 때도 세금 오류를 반환하는 등 42건을 틀렸다.
@@ -62,7 +72,7 @@ low와 high 모두 첫 시도에 4건 중 3건을 통과했다. 각 조합을 �
 2. [채점기](exp002/verify.py)는 TLA+는 TLC로, SMT-LIB는 Z3로 평가한다. 계좌 수 3가지 × 불리언 8개 × 납부액 3가지 × 환급액 3가지로 만든 6,912개 입력에서 Python 판정표와 모두 일치해야 통과한다.
 3. [Ralph 방식 반복 실행기](exp002/loop.py)는 매회 새 CLI 세션을 연다. 같은 지시문에 직전 파일에서 읽은 식과 검증 결과를 덧붙인다. 실행 실패에는 일반 오류 메시지를, 오답에는 불일치 수와 첫 반례를 준다. 통과 또는 3회에서 중단한다. Claude Code의 Stop 훅은 사용하지 않는다.
 
-[전체 기록](exp002/runs) 중 Codex는 첫 답 8개와 수정 답 3개다. 첫 답을 수집하는 동안 채점기를 작성했고 이후 실패 건을 재시도했다.
+[전체 기록](exp002/runs) 중 기존 Codex 파일럿은 첫 답 8개와 수정 답 3개다. 첫 답을 수집하는 동안 채점기를 작성했고 이후 실패 건을 재시도했다.
 입력 중 4,608개는 첫 규칙인 중복 거절에 해당한다. 이 실험은 유한한 입력에서 판정식의 의미를 검사한다. 상태 전이, 일반 정리 증명, 전체 모듈 작성 능력은 측정하지 않는다.
 
 ### 재현
@@ -77,7 +87,7 @@ python3 loop.py
 ```
 
 새 실험은 인증된 Codex CLI(실험 버전 0.179.0)에서 `python3 loop.py new`로 실행한다.
-Claude Code는 `python3 loop.py new claude`, AGY는 `python3 loop.py new agy`로 실행한다. 각 CLI에서 최대 24회 모델 사용량이 발생한다. fresh 폴더에 저장하며 중단 후 같은 명령으로 이어서 실행한다.
+Claude Code는 `python3 loop.py new claude`, AGY는 `python3 loop.py new agy`로 실행한다. Codex 최대 36회, Claude Code 최대 48회, AGY 최대 24회 모델 사용량이 발생한다. fresh 폴더에 저장하며 중단 후 같은 명령으로 이어서 실행한다.
 
 저장한 runs 데이터에서 대시보드용 파일을 다시 만들려면 exp002에서 `python3 dashboard.py`를 실행한다. GitHub Pages는 main의 docs 폴더를 게시한다.
 

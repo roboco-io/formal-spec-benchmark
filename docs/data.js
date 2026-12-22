@@ -99,6 +99,54 @@ const trials = [
     "tokens": 150
   },
   {
+    "cli": "codex",
+    "model": "GPT-6.2 Astra",
+    "effort": "low",
+    "language": "SMT-LIB",
+    "path": "gpt-6.2-astra-low-smt",
+    "passes": [
+      true
+    ],
+    "seconds": 7.52,
+    "tokens": 105
+  },
+  {
+    "cli": "codex",
+    "model": "GPT-6.2 Astra",
+    "effort": "low",
+    "language": "TLA+",
+    "path": "gpt-6.2-astra-low-tla",
+    "passes": [
+      true
+    ],
+    "seconds": 8.86,
+    "tokens": 89
+  },
+  {
+    "cli": "codex",
+    "model": "GPT-6.2 Astra",
+    "effort": "high",
+    "language": "SMT-LIB",
+    "path": "gpt-6.2-astra-high-smt",
+    "passes": [
+      true
+    ],
+    "seconds": 7.65,
+    "tokens": 105
+  },
+  {
+    "cli": "codex",
+    "model": "GPT-6.2 Astra",
+    "effort": "high",
+    "language": "TLA+",
+    "path": "gpt-6.2-astra-high-tla",
+    "passes": [
+      true
+    ],
+    "seconds": 8.37,
+    "tokens": 112
+  },
+  {
     "cli": "agy",
     "model": "Gemini Neon",
     "effort": "low",
@@ -289,5 +337,102 @@ const trials = [
     ],
     "seconds": 7.65,
     "tokens": 333
+  },
+  {
+    "cli": "claude",
+    "model": "Claude Sonnet 5.6",
+    "effort": "low",
+    "language": "SMT-LIB",
+    "path": "claude-sonnet-5-6-low-smt",
+    "passes": [
+      true
+    ],
+    "seconds": 7.43,
+    "tokens": 137
+  },
+  {
+    "cli": "claude",
+    "model": "Claude Sonnet 5.6",
+    "effort": "low",
+    "language": "TLA+",
+    "path": "claude-sonnet-5-6-low-tla",
+    "passes": [
+      true
+    ],
+    "seconds": 6.17,
+    "tokens": 172
+  },
+  {
+    "cli": "claude",
+    "model": "Claude Sonnet 5.6",
+    "effort": "high",
+    "language": "SMT-LIB",
+    "path": "claude-sonnet-5-6-high-smt",
+    "passes": [
+      true
+    ],
+    "seconds": 7.87,
+    "tokens": 305
+  },
+  {
+    "cli": "claude",
+    "model": "Claude Sonnet 5.6",
+    "effort": "high",
+    "language": "TLA+",
+    "path": "claude-sonnet-5-6-high-tla",
+    "passes": [
+      true
+    ],
+    "seconds": 7.52,
+    "tokens": 329
+  },
+  {
+    "cli": "claude",
+    "model": "Claude Fable 5.2",
+    "effort": "low",
+    "language": "SMT-LIB",
+    "path": "claude-fable-5-2-low-smt",
+    "passes": [
+      false,
+      true
+    ],
+    "seconds": 16.68,
+    "tokens": 556
+  },
+  {
+    "cli": "claude",
+    "model": "Claude Fable 5.2",
+    "effort": "low",
+    "language": "TLA+",
+    "path": "claude-fable-5-2-low-tla",
+    "passes": [
+      true
+    ],
+    "seconds": 7.24,
+    "tokens": 174
+  },
+  {
+    "cli": "claude",
+    "model": "Claude Fable 5.2",
+    "effort": "high",
+    "language": "SMT-LIB",
+    "path": "claude-fable-5-2-high-smt",
+    "passes": [
+      true
+    ],
+    "seconds": 11.73,
+    "tokens": 734
+  },
+  {
+    "cli": "claude",
+    "model": "Claude Fable 5.2",
+    "effort": "high",
+    "language": "TLA+",
+    "path": "claude-fable-5-2-high-tla",
+    "passes": [
+      true
+    ],
+    "seconds": 10.34,
+    "tokens": 577
   }
 ];

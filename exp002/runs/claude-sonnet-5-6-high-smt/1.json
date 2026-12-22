@@ -1,0 +1,14 @@
+{
+  "expression": "(ite (> n 1) 1 (ite (not idOk) 2 (ite (and change (or trade dividend)) 3 (ite (and dividend (not withholding)) 4 (ite (and dividend withholding (not proportional)) 5 (ite (and transfer (not matched)) 6 (ite (or (and (> paid 0) (not withholding)) (> refund paid)) 7 0)))))))",
+  "seconds": 7.87,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14068,
+    "cache_read_input_tokens": 114075,
+    "output_tokens": 305
+  },
+  "reported_models": [
+    "claude-sonnet-5-6"
+  ],
+  "result": "PASS"
+}

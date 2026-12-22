@@ -1,0 +1,12 @@
+{
+  "expression": "(ite (> n 1) 1\n  (ite (not idOk) 2\n    (ite (and change (or trade dividend)) 3\n      (ite (and dividend (not withholding)) 4\n        (ite (and dividend withholding (not proportional)) 5\n          (ite (and transfer (not matched)) 6\n            (ite (or (and (> paid 0) (not withholding)) (> refund paid)) 7 0)))))))",
+  "seconds": 7.52,
+  "usage": {
+    "input_tokens": 14630,
+    "cached_input_tokens": 10624,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 105,
+    "reasoning_output_tokens": 0
+  },
+  "result": "PASS"
+}

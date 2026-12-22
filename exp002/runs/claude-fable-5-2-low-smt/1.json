@@ -1,0 +1,14 @@
+{
+  "expression": "(ite (> n 1) 1 (ite (not idOk) 2 (ite (ite change (or trade dividend) false) 3 (ite (ite dividend (not withholding) false) 4 (ite (ite dividend (not proportional) false) 5 (ite (ite transfer (not matched) false) 6 (ite (or (ite (> paid 0) (not withholding) false) (> refund paid)) 7 0)))))))",
+  "seconds": 7.57,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 128943,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 144
+  },
+  "reported_models": [
+    "claude-fable-5-2"
+  ],
+  "result": "Invalid output vocabulary. Follow the expression format."
+}

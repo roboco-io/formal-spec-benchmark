@@ -13,21 +13,12 @@ function render() {
   const score = (fn) => data.filter(fn).length + " / " + data.length;
   el("summary").innerHTML = [
     ["첫 시도 통과", score(first)],
-    ["최대 3회 통과", score(final)],
-    ["총 시도", data.reduce((n, r) => n + r.passes.length, 0) + "회"],
+    ["최종 통과", score(final)],
+    ["총 답변 수", data.reduce((n, r) => n + r.passes.length, 0) + "개"],
   ]
     .map(([label, v]) => `<div>${label}<b>${v}</b></div>`)
     .join("");
-  el("plot").innerHTML = [...new Set(data.map((r) => r.model))]
-    .map((model) => {
-      const rows = data.filter((r) => r.model === model);
-      const counts = [
-        rows.filter(first).length,
-        rows.filter((r) => !first(r) && final(r)).length,
-      ];
-      return `<div class="line"><strong>${model}</strong><div class="bar">${[...counts, rows.length - counts[0] - counts[1]].map((n, j) => (n ? `<span class="${["", "retry", "fail"][j]}" style="flex:${n}">${n}</span>` : "")).join("")}</div></div>`;
-    })
-    .join("");
+  showAttempts(data);
   const key = el("order").value;
   if (key) data.sort((a, b) => a[key] - b[key]);
   el("records").innerHTML = data
@@ -53,7 +44,6 @@ el("filters").onreset = () => {
   el("metric").value = "seconds";
   requestAnimationFrame(render);
 };
-render();
 
 function compareModels(data) {
   const metric = el("metric").value;
@@ -116,3 +106,74 @@ function compareModels(data) {
       `${top.model}의 high ${metric === "seconds" ? "생성 시간은" : "출력 토큰 수는"} low의 ${top.ratio.toFixed(2)}배였습니다.`;
   }
 }
+
+const feedback = {
+  "gpt-6-luna-high-tla": [
+    "마지막 조건에서 논리곱과 논리합의 연산 순서를 괄호로 구분하지 않았습니다.",
+  ],
+  "gpt-6-sol-low-smt": [
+    "닫는 괄호가 하나 빠졌습니다.",
+    "문법은 맞았지만 6,912개 입력 중 42개에서 잘못된 결과를 냈습니다.",
+  ],
+  "claude-fable-5-2-low-smt": [
+    "모든 입력의 결과는 맞았지만 과제에서 허용하지 않은 상수 false를 사용했습니다.",
+  ],
+};
+function showAttempts(data) {
+  const unique = (key) => [...new Set(data.map((r) => r[key]))];
+  const languages = unique("language"),
+    efforts = unique("effort");
+  const revised = data.filter((r) => !first(r));
+  const counts = [0, 1, 2].map(
+    (i) => data.filter((r) => r.passes.indexOf(true) === i).length,
+  );
+  const failed = data.filter((r) => !final(r)).length;
+  const parts = [
+    counts[0] + "개는 첫 답변으로",
+    ...[1, 2]
+      .filter((i) => counts[i])
+      .map((i) => counts[i] + "개는 " + i + "회 수정 후"),
+  ];
+  el("outcome").textContent =
+    counts[0] === data.length
+      ? `선택한 ${data.length}개 조합 모두 첫 답변으로 통과했습니다.`
+      : `선택한 ${data.length}개 조합 중 ${parts.join(", ")} 통과했습니다.` +
+        (failed ? ` ${failed}개는 끝까지 통과하지 못했습니다.` : "");
+  const columns = languages.flatMap((language) =>
+    efforts.map((effort) => ({ language, effort })),
+  );
+  el("matrix").innerHTML =
+    `<thead><tr><th scope="col" rowspan="2">모델</th>${languages.map((l) => `<th scope="colgroup" colspan="${efforts.length}">${l}</th>`).join("")}</tr>
+ <tr>${columns.map((c) => `<th scope="col">${c.effort}</th>`).join("")}</tr></thead>
+ <tbody>${unique("model")
+   .map(
+     (model) =>
+       `<tr><th scope="row">${model}</th>${columns
+         .map((c) => {
+           const r = data.find(
+             (t) =>
+               t.model === model &&
+               t.effort === c.effort &&
+               t.language === c.language,
+           );
+           if (!r) return "<td>미측정</td>";
+           const n = r.passes.indexOf(true);
+           return n === 0
+             ? "<td>첫 답변</td>"
+             : `<td><a class="${n < 0 ? "fail" : "retry"}" href="#note-${r.path}" aria-label="${model} ${c.language} ${c.effort} 수정 이유 보기">${n < 0 ? "미통과" : n + "회 수정"}</a></td>`;
+         })
+         .join("")}</tr>`,
+   )
+   .join("")}</tbody>`;
+  el("reasons").innerHTML = revised.length
+    ? "<h3>어떤 부분을 수정했나요?</h3>" +
+      revised
+        .map(
+          (r) =>
+            `<article tabindex="-1" id="note-${r.path}"><strong>${r.model} · ${r.language} · ${r.effort}</strong>
+ ${r.passes.map((ok, i) => `<div><a href="${source}${r.path}/${i + 1}.json">${i + 1}차 답변 ↗</a> ${ok ? "통과했습니다." : feedback[r.path]?.[i] || "검증에 실패했습니다."}</div>`).join("")}</article>`,
+        )
+        .join("")
+    : "";
+}
+render();

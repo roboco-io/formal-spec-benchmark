@@ -39,7 +39,7 @@
         document.documentElement.dataset.theme = saved;
     } catch {}
   </script>
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=4" />
   <header>
     <strong
       ><img src="roboco-logo.svg" alt="로보코" width="74" height="57" />
@@ -98,14 +98,16 @@
       <div id="compare" aria-live="polite"></div>
       <p id="finding"></p>
     </section>
-    <div class="heading">
-      <h2>모델별 통과 시점</h2>
-      <div>
-        <i></i> 첫 시도　<i class="retry"></i> 수정 후　<i class="fail"></i>
-        실패
+    <section id="attempts" aria-labelledby="attempt-title">
+      <div class="heading">
+        <h2 id="attempt-title">통과까지 몇 번 수정했나요?</h2>
       </div>
-    </div>
-    <div id="plot"></div>
+      <p id="outcome" aria-live="polite"></p>
+      <div class="scroll">
+        <table id="matrix" aria-labelledby="attempt-title"></table>
+      </div>
+      <div id="reasons"></div>
+    </section>
     <p>
       조합별 1회 측정했습니다. 같은 문제를 여러 설정에서 푼 결과이므로 모델
       순위로 해석하기 어렵습니다.
@@ -146,5 +148,5 @@
     </footer>
   </main>
   <script src="data.js?v=9"></script>
-  <script src="view.js?v=3"></script>
+  <script src="view.js?v=4"></script>
 </html>

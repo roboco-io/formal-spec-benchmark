@@ -48,8 +48,6 @@ header {
 header,
 .heading,
 form,
-.line,
-.bar,
 #summary {
   display: flex;
   align-items: center;
@@ -148,17 +146,9 @@ h2 {
   margin: 0;
   font-size: 21px;
 }
-i,
-.bar span,
 td a {
   background: #2359c7;
   color: white;
-}
-i {
-  display: inline-block;
-  width: 11px;
-  height: 11px;
-  border-radius: 2px;
 }
 .retry {
   background: #007865;
@@ -166,33 +156,10 @@ i {
 .fail {
   background: #ad4426;
 }
-#plot,
 .scroll {
   background: light-dark(#ffffff, #152338);
   border: 1px solid light-dark(#d7e1ec, #304563);
   border-radius: 8px;
-}
-#plot {
-  padding: 14px 20px;
-  margin-bottom: 12px;
-}
-.line {
-  padding: 6px 0;
-  font-size: 14px;
-}
-.line strong {
-  width: 180px;
-}
-.bar {
-  flex: 1;
-  gap: 2px;
-  text-align: center;
-  font-weight: bold;
-  border-radius: 4px;
-  overflow: hidden;
-}
-.bar span {
-  padding: 3px;
 }
 .scroll {
   overflow: auto;
@@ -246,13 +213,6 @@ footer {
   }
   body {
     font-size: 14px;
-  }
-  .line strong {
-    width: 135px;
-    font-size: 13px;
-  }
-  #plot {
-    padding: 8px;
   }
   #summary {
     font-size: 12px;
@@ -323,5 +283,62 @@ footer {
   .measure {
     grid-template-columns: 36px 1fr 78px;
     font-size: 13px;
+  }
+}
+#matrix {
+  table-layout: fixed;
+}
+#matrix :is(th, td) {
+  text-align: center;
+  padding: 9px 3px;
+}
+#matrix tr:first-child th[rowspan],
+#matrix tbody th {
+  width: 29%;
+  text-align: left;
+  padding-left: 14px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#matrix thead tr:first-child th[colspan] {
+  border-left: 1px solid light-dark(#ccd7e2, #354867);
+}
+#matrix td {
+  color: light-dark(#51677c, #b6cae1);
+}
+#matrix a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 5px 9px;
+}
+#reasons article {
+  border-left: 3px solid #008a75;
+  padding: 6px 14px;
+  margin: 12px 0;
+  font-size: 14px;
+  scroll-margin: 24px;
+}
+#reasons article:target {
+  background: light-dark(#dcf5ed, #123d3b);
+}
+#reasons article div {
+  display: grid;
+  grid-template-columns: 86px 1fr;
+  margin-top: 4px;
+}
+@media (max-width: 620px) {
+  #matrix tr:first-child th[rowspan],
+  #matrix tbody th {
+    padding-left: 5px;
+    width: 28%;
+  }
+  #matrix a {
+    padding: 5px 2px;
+  }
+  #matrix :is(th, td) {
+    font-size: 12px;
+  }
+  #reasons article {
+    padding: 6px 8px;
   }
 }

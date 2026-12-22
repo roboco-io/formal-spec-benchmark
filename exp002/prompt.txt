@@ -1,0 +1,12 @@
+Return ONLY a single {lang} integer expression, no Markdown, no declaration. No tool calls. If a prior attempt and verifier feedback are supplied in the state section, repair it.
+Inputs n (integer 1..3, includes this request), idOk, change, trade, dividend, withholding, proportional, transfer, matched (Booleans), paid and refund (integers 0..2).
+Return the first applicable code in this priority order:
+1 duplicate if more than one account
+2 missing ID
+3 change requested after trade or dividend
+4 dividend without withholding
+5 dividend with withholding but non-proportional
+6 transfer with mismatched data
+7 positive paid amount without withholding, or refund exceeds paid
+0 otherwise.
+Use only inputs, integer literals, parentheses, and {ops}.

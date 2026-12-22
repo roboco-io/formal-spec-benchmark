@@ -5,6 +5,9 @@ from generate import root
 from loop import models
 
 labels = {
+    "gpt-6.2-astra": "GPT-6.2 Astra",
+    "claude-sonnet-5-6": "Claude Sonnet 5.6",
+    "claude-fable-5-2": "Claude Fable 5.2",
     "gpt-6-luna": "GPT-6 Luna",
     "gpt-6-sol": "GPT-6 Sol",
     "claude-sonnet-5-5": "Claude Sonnet 5.5",

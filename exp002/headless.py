@@ -48,6 +48,14 @@ def headless(model, effort, prompt):
         data = json.loads(p.stdout)
         if isinstance(data, list):
             data = data[-1]
+        if model.startswith("claude-") and list(data.get("modelUsage", {})) != [model]:
+            raise ValueError(
+                (
+                    "Unexpected model",
+                    list(data.get("modelUsage", {})),
+                    str(data.get("result"))[:100],
+                )
+            )
         return clean(data, seconds)
 
 

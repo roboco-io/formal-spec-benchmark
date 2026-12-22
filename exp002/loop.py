@@ -36,9 +36,14 @@ def run(model, effort, lang):
 
 
 models = {
-    "codex": ["gpt-6-luna", "gpt-6-sol"],
+    "codex": ["gpt-6-luna", "gpt-6-sol", "gpt-6.2-astra"],
     "agy": ["gemini-4-neon", "gemini-4-carbon"],
-    "claude": ["claude-sonnet-5-5", "claude-opus-5-5"],
+    "claude": [
+        "claude-sonnet-5-5",
+        "claude-opus-5-5",
+        "claude-sonnet-5-6",
+        "claude-fable-5-2",
+    ],
 }
 
 if __name__ == "__main__":

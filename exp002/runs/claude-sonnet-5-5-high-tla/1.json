@@ -1,0 +1,14 @@
+{
+  "expression": "IF n > 1 THEN 1 ELSE IF ~idOk THEN 2 ELSE IF change /\\ (trade \\/ dividend) THEN 3 ELSE IF dividend /\\ ~withholding THEN 4 ELSE IF dividend /\\ withholding /\\ ~proportional THEN 5 ELSE IF transfer /\\ ~matched THEN 6 ELSE IF (paid > 0 /\\ ~withholding) \\/ refund > paid THEN 7 ELSE 0",
+  "seconds": 8.07,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13456,
+    "cache_read_input_tokens": 114076,
+    "output_tokens": 403
+  },
+  "reported_models": [
+    "claude-sonnet-5-5"
+  ],
+  "result": "PASS"
+}

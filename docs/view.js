@@ -9,6 +9,7 @@ function render() {
       (k) => !el(k).value || el(k).value === r[k],
     ),
   );
+  compareModels(data);
   const score = (fn) => data.filter(fn).length + " / " + data.length;
   el("summary").innerHTML = [
     ["첫 시도 통과", score(first)],
@@ -45,9 +46,73 @@ theme.onchange = () => {
   } catch {}
 };
 el("filters").onchange = render;
+el("metric").onchange = render;
 el("order").onchange = render;
 el("filters").onreset = () => {
   el("order").value = "";
+  el("metric").value = "seconds";
   requestAnimationFrame(render);
 };
 render();
+
+function compareModels(data) {
+  const metric = el("metric").value;
+  const rate = metric === "rate";
+  const format = (v) =>
+    rate
+      ? v + "%"
+      : metric === "seconds"
+        ? v.toLocaleString("ko-KR", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          }) + "초"
+        : v.toLocaleString("ko-KR") + "개";
+  const groups = [...new Set(data.map((r) => r.model))].map((model) => {
+    const series = ["low", "high"]
+      .filter((e) => !el("effort").value || e === el("effort").value)
+      .map((e) => {
+        const rows = data.filter((r) => r.model === model && r.effort === e);
+        const value =
+          rows.reduce(
+            (sum, r) => sum + (rate ? 100 * Number(first(r)) : r[metric]),
+            0,
+          ) / rows.length;
+        return { e, value, n: rows.length };
+      });
+    return { model, series };
+  });
+  const max = rate
+    ? 100
+    : Math.max(...groups.flatMap((g) => g.series.map((s) => s.value)));
+  const n = groups[0].series[0].n;
+  el("basis").textContent =
+    `막대마다 ${n}개 조합을 집계했습니다. ` +
+    {
+      seconds:
+        "수정 시간을 포함한 조합당 평균입니다. 검증 시간은 제외했습니다.",
+      tokens:
+        "수정 시도까지 포함한 조합당 평균입니다. 도구마다 토큰 집계 방식이 다릅니다.",
+      rate: "수정 없이 전체 입력을 통과한 조합의 비율입니다.",
+    }[metric];
+  el("compare").innerHTML = groups
+    .map(
+      ({ model, series }) =>
+        `<div class="pair"><strong>${model}</strong><div>${series
+          .map(
+            ({ e, value }) =>
+              `<div class="measure ${e}"><span>${e}</span><div class="track"><div style="width:${(100 * value) / max}%"></div></div><strong>${format(value)}</strong></div>`,
+          )
+          .join("")}</div></div>`,
+    )
+    .join("");
+  el("finding").textContent = "";
+  if (!el("effort").value && !rate) {
+    const changes = groups.map(({ model, series: [low, high] }) => ({
+      model,
+      ratio: high.value / low.value,
+    }));
+    const top = changes.sort((a, b) => b.ratio - a.ratio)[0];
+    el("finding").textContent =
+      `${top.model}의 high ${metric === "seconds" ? "생성 시간은" : "출력 토큰 수는"} low의 ${top.ratio.toFixed(2)}배였습니다.`;
+  }
+}

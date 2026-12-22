@@ -39,7 +39,7 @@
         document.documentElement.dataset.theme = saved;
     } catch {}
   </script>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=3" />
   <header>
     <strong
       ><img src="roboco-logo.svg" alt="로보코" width="74" height="57" />
@@ -85,6 +85,19 @@
       <button type="reset">초기화</button>
     </form>
     <section id="summary" aria-live="polite"></section>
+    <section aria-labelledby="compare-title">
+      <div class="heading">
+        <h2 id="compare-title">모델별 추론 강도 비교</h2>
+        <select id="metric" aria-label="비교 지표">
+          <option value="seconds">평균 생성 시간</option>
+          <option value="tokens">평균 출력 토큰</option>
+          <option value="rate">첫 시도 통과율</option>
+        </select>
+      </div>
+      <p id="basis"></p>
+      <div id="compare" aria-live="polite"></div>
+      <p id="finding"></p>
+    </section>
     <div class="heading">
       <h2>모델별 통과 시점</h2>
       <div>
@@ -133,5 +146,5 @@
     </footer>
   </main>
   <script src="data.js"></script>
-  <script src="view.js"></script>
+  <script src="view.js?v=3"></script>
 </html>

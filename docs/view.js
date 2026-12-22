@@ -177,3 +177,13 @@ function showAttempts(data) {
     : "";
 }
 render();
+
+function exampleDecision() {
+  el("decision").textContent = el("duplicate").checked
+    ? "정답 1 · 계좌 중복"
+    : el("noid").checked
+      ? "정답 2 · 본인 확인 번호 누락"
+      : "정답 0 · 승인";
+}
+for (const id of ["duplicate", "noid"]) el(id).onchange = exampleDecision;
+exampleDecision();

@@ -39,7 +39,7 @@
         document.documentElement.dataset.theme = saved;
     } catch {}
   </script>
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=5" />
   <header>
     <strong
       ><img src="roboco-logo.svg" alt="로보코" width="74" height="57" />
@@ -55,9 +55,95 @@
   <main>
     <p class="tag">EXP-002 &nbsp; / &nbsp; 2026.12.22</p>
     <h1>형식 명세 벤치마크</h1>
+    <section class="intro" aria-label="실험 소개">
+      <p class="lead">
+        AI는 사람이 쓴 업무 규칙을 얼마나 정확하게 코드로 옮길까요? 추론 강도를
+        높이면 실수가 줄어들까요?
+      </p>
+      <p>
+        GPT·Claude·Gemini 계열 모델 9개에 같은 계좌 신청 심사 규칙 7개를 영어로
+        줬습니다. 각 모델은 신청을 승인할지, 어떤 사유로 보류하거나 거절할지
+        결정하는 식을 두 형식 언어(SMT-LIB, TLA+)로 작성했습니다.
+      </p>
+      <p>
+        언어마다 추론 강도를 낮게(low), 높게(high) 설정해
+        <strong
+          >첫 시도 통과율, 수정 시간을 포함한 답변 생성 시간, 출력 토큰
+          수</strong
+        >를 비교했습니다. 모델 9개에 언어 2개와 추론 강도 2개를 적용해 총 36개
+        조합을 한 번씩 실행했습니다.
+      </p>
+      <div class="example">
+        <h2>두 규칙에 동시에 해당하면 어떤 결과가 맞을까요?</h2>
+        <p>
+          기존 계좌가 있고 본인 확인 번호도 빠졌다면, 우선순위가 높은 ‘계좌
+          중복’을 반환해야 합니다. ‘기존 계좌 있음’을 해제해 보세요.
+        </p>
+        <div class="inputs">
+          <label
+            ><input type="checkbox" id="duplicate" checked /> 기존 계좌
+            있음</label
+          >
+          <label
+            ><input type="checkbox" id="noid" checked /> 본인 확인 번호
+            누락</label
+          >
+          <output id="decision" for="duplicate noid">정답 1 · 계좌 중복</output>
+        </div>
+      </div>
+      <p>
+        허용한 문법을 지키고 6,912가지 입력에서 모두 정답을 내면 통과입니다.
+        실패하면 검증 결과를 알려 주고 최대 두 번 더 고칠 기회를 줬습니다.
+      </p>
+      <details>
+        <summary>심사 규칙 7개와 채점 방법 보기</summary>
+        <p>
+          아래 순서대로 검사해 처음 해당하는 항목의 번호를 반환합니다. 해당
+          항목이 없으면 0(승인)입니다. 위 예시에서는 3~7번 조건이 모두
+          거짓입니다.
+        </p>
+        <ol>
+          <li>신청 건을 포함해 계좌가 2개 이상입니다.</li>
+          <li>본인 확인 번호가 없습니다.</li>
+          <li>거래나 배당이 발생한 뒤 변경을 신청했습니다.</li>
+          <li>원천징수 없이 배당을 받았습니다.</li>
+          <li>
+            원천징수 대상 배당을 받았지만 비례 배분 방식을 사용하지 않았습니다.
+          </li>
+          <li>계좌를 이관했는데 이관 정보가 일치하지 않습니다.</li>
+          <li>
+            원천징수 대상이 아닌데 납부액이 있거나, 환급액이 납부액보다 큽니다.
+          </li>
+        </ol>
+        <p>
+          계좌 수(1~3), 예·아니요로 답하는 조건 8개, 납부액과 환급액(각 0~2)을
+          조합하면 3 × 2⁸ × 3 × 3 = 6,912가지입니다. 실제 고객 정보는 사용하지
+          않았습니다.
+        </p>
+        <p>
+          모델은 지정된 입력, 정수, 괄호와 허용된 연산자만 쓸 수 있습니다. Z3로
+          SMT-LIB 식을, TLC로 TLA+ 식을 실행해 별도로 작성한 정답표와
+          대조했습니다. 결과가 하나라도 다르면 틀린 건수와 첫 오답 사례를
+          전달했습니다.
+        </p>
+        <p>
+          <a
+            href="https://github.com/roboco-io/formal-spec-benchmark/blob/main/exp002/prompt.txt"
+            >영문 지시문 ↗</a
+          >
+          ·
+          <a
+            href="https://github.com/roboco-io/formal-spec-benchmark/blob/main/exp002/verify.py"
+            >채점 코드 ↗</a
+          >
+        </p>
+      </details>
+    </section>
+    <h2 class="results-title">실험 결과</h2>
     <p>
-      계좌 판정 규칙 7개를 허용된 표현만 사용해 한 식으로 작성합니다. 6,912개
-      입력에서 모두 정답이면 통과합니다.
+      첫 답변으로 통과한 조합은 low에서 18개 중 16개, high에서 18개 중
+      17개였습니다. 한 문제만 측정했으므로 추론 강도를 높이면 항상 더
+      정확해진다고 결론 내리기는 어렵습니다.
     </p>
     <form id="filters">
       <label
@@ -76,7 +162,7 @@
         </select></label
       >
       <label
-        >Effort<select id="effort">
+        >추론 강도<select id="effort">
           <option value="">전체</option>
           <option>low</option>
           <option>high</option>
@@ -129,7 +215,7 @@
         <thead>
           <tr>
             <th>모델</th>
-            <th>Effort</th>
+            <th>추론 강도</th>
             <th>언어</th>
             <th>시도</th>
             <th>누적 시간</th>
@@ -148,5 +234,5 @@
     </footer>
   </main>
   <script src="data.js?v=9"></script>
-  <script src="view.js?v=4"></script>
+  <script src="view.js?v=5"></script>
 </html>

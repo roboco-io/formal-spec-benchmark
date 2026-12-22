@@ -342,3 +342,75 @@ footer {
     padding: 6px 8px;
   }
 }
+.intro p,
+.results-title + p {
+  max-width: 850px;
+  line-height: 1.75;
+  margin: 10px 0;
+  color: inherit;
+}
+.intro .lead {
+  font-size: clamp(17px, 2vw, 21px);
+  font-weight: 650;
+  line-height: 1.5;
+}
+.example {
+  background: light-dark(#eaf1fc, #162945);
+  border-left: 4px solid light-dark(#2359c7, #78acff);
+  padding: 16px 21px;
+  margin: 20px 0;
+}
+.example h2 {
+  font-size: 17px;
+}
+.example p {
+  margin: 5px 0 10px;
+}
+.inputs {
+  display: flex;
+  gap: 8px 22px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.inputs label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  min-height: 34px;
+  font-size: 15px;
+}
+.inputs input {
+  margin: 0;
+  width: 18px;
+  height: 18px;
+  accent-color: #2359c7;
+}
+output {
+  color: light-dark(#124699, #a4ccff);
+  font-weight: 700;
+}
+summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: light-dark(#174ab3, #96bfff);
+  padding: 5px 0;
+}
+.intro li {
+  margin-bottom: 5px;
+}
+.results-title {
+  margin: 26px 0 0;
+}
+@media (max-width: 620px) {
+  .inputs {
+    display: grid;
+    gap: 2px;
+  }
+  .example {
+    padding: 12px;
+  }
+  .inputs output {
+    margin-top: 7px;
+  }
+}

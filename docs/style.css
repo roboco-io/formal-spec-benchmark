@@ -1,10 +1,39 @@
+:root {
+  color-scheme: light dark;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+#theme {
+  margin: 0 16px 0 auto;
+}
+@media (max-width: 420px) {
+  header strong {
+    font-size: 12px;
+  }
+  header a {
+    font-size: 12px;
+  }
+  #theme {
+    margin-right: 7px;
+    padding: 5px;
+    font-size: 12px;
+  }
+  header strong img {
+    width: 52px;
+    height: auto;
+  }
+}
 * {
   box-sizing: border-box;
 }
 body {
   margin: 0;
-  background: #f7f9fc;
-  color: #132c45;
+  background: light-dark(#f7f9fc, #0c1626);
+  color: light-dark(#132c45, #e7effc);
   font:
     16px/1.6 system-ui,
     sans-serif;
@@ -31,19 +60,26 @@ header,
   flex-wrap: wrap;
 }
 header {
-  border-bottom: 1px solid #ccd7e2;
+  border-bottom: 1px solid light-dark(#ccd7e2, #354867);
   padding: 18px 0;
 }
-header span {
-  background: #154bbb;
-  color: white;
-  font: bold 24px Georgia;
-  padding: 3px 9px;
-  margin-right: 7px;
+header strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+:root[data-theme="dark"] header img {
+  filter: invert(1);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) header img {
+    filter: invert(1);
+  }
 }
 a,
 .tag {
-  color: #174ab3;
+  color: light-dark(#174ab3, #96bfff);
   font-weight: 650;
 }
 .tag {
@@ -58,7 +94,7 @@ h1 {
 p,
 footer {
   margin: 5px 0;
-  color: #51677c;
+  color: light-dark(#51677c, #aebfd5);
 }
 form {
   gap: 16px;
@@ -74,8 +110,8 @@ select,
 }
 select,
 button {
-  background: white;
-  border: 1px solid #adbed0;
+  background: light-dark(#ffffff, #152338);
+  border: 1px solid light-dark(#adbed0, #597191);
   padding: 8px;
   color: inherit;
   cursor: pointer;
@@ -132,8 +168,8 @@ i {
 }
 #plot,
 .scroll {
-  background: white;
-  border: 1px solid #d7e1ec;
+  background: light-dark(#ffffff, #152338);
+  border: 1px solid light-dark(#d7e1ec, #304563);
   border-radius: 8px;
 }
 #plot {
@@ -172,10 +208,10 @@ table {
 td,
 th {
   padding: 13px 14px;
-  border-bottom: 1px solid #e0e7ef;
+  border-bottom: 1px solid light-dark(#e0e7ef, #31425c);
 }
 thead {
-  background: #e9eff7;
+  background: light-dark(#e9eff7, #203451);
 }
 tr > :nth-last-child(-n + 2) {
   text-align: right;
@@ -187,7 +223,7 @@ td a {
   text-decoration: none;
 }
 tbody tr:hover {
-  background: #f0f5ff;
+  background: light-dark(#f0f5ff, #203754);
 }
 footer {
   padding: 22px 0 60px;

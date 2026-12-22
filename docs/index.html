@@ -2,11 +2,55 @@
 <html lang="ko">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="icon" href="favicon.svg" />
   <title>형식 명세 벤치마크 · Roboco</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta
+    name="description"
+    content="6개 LLM의 TLA+와 SMT-LIB 판정식 생성 결과를 추론 강도별로 비교합니다."
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:title" content="형식 명세 벤치마크 · Roboco" />
+  <meta
+    property="og:description"
+    content="6개 모델, 24개 조합의 첫 시도와 수정 후 통과율을 비교합니다."
+  />
+  <meta property="og:url" content="https://roboco.io/formal-spec-benchmark/" />
+  <meta
+    property="og:image"
+    content="https://roboco.io/formal-spec-benchmark/thumbnail.png"
+  />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta
+    property="og:image:alt"
+    content="형식 명세 벤치마크 결과. 첫 시도 22개, 수정 후 24개 조합 통과"
+  />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta
+    name="twitter:image"
+    content="https://roboco.io/formal-spec-benchmark/thumbnail.png"
+  />
+  <script>
+    try {
+      const saved = localStorage.getItem("roboco-spec-theme");
+      if (["light", "dark"].includes(saved))
+        document.documentElement.dataset.theme = saved;
+    } catch {}
+  </script>
   <link rel="stylesheet" href="style.css" />
   <header>
-    <strong><span>∀</span> Roboco Research</strong
-    ><a href="https://github.com/roboco-io/formal-spec-benchmark">GitHub ↗</a>
+    <strong
+      ><img src="roboco-logo.svg" alt="로보코" width="74" height="57" />
+      Research</strong
+    >
+    <select id="theme" aria-label="화면 테마">
+      <option value="system">시스템</option>
+      <option value="light">라이트</option>
+      <option value="dark">다크</option>
+    </select>
+    <a href="https://github.com/roboco-io/formal-spec-benchmark">GitHub ↗</a>
   </header>
   <main>
     <p class="tag">EXP-002 &nbsp; / &nbsp; 2026.12.22</p>

@@ -36,7 +36,16 @@ function render() {
     )
     .join("");
 }
-document.addEventListener("change", render);
+const theme = el("theme");
+theme.value = document.documentElement.dataset.theme || "system";
+theme.onchange = () => {
+  document.documentElement.dataset.theme = theme.value;
+  try {
+    localStorage.setItem("roboco-spec-theme", theme.value);
+  } catch {}
+};
+el("filters").onchange = render;
+el("order").onchange = render;
 el("filters").onreset = () => {
   el("order").value = "";
   requestAnimationFrame(render);

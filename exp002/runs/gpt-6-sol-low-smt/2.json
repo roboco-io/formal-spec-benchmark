@@ -1,0 +1,12 @@
+{
+  "expression": "(ite (> n 1) 1 (ite (not idOk) 2 (ite change (ite (or trade dividend) 3 (ite dividend (ite (not withholding) 4 (ite (not proportional) 5 (ite transfer (ite (not matched) 6 (ite (or (ite (> paid 0) (not withholding) (= paid 0)) (> refund paid)) 7 0)) (ite (or (ite (> paid 0) (not withholding) (= paid 0)) (> refund paid)) 7 0)))) (ite transfer (ite (not matched) 6 (ite (or (ite (> paid 0) (not withholding) (= paid 0)) (> refund paid)) 7 0)) (ite (or (ite (> paid 0) (not withholding) (= paid 0)) (> refund paid)) 7 0)))) (ite dividend (ite (not withholding) 4 (ite (not proportional) 5 (ite transfer (ite (not matched) 6 (ite (or (ite (> paid 0) (not withholding) (= paid 0)) (> refund paid)) 7 0)) (ite (or (ite (> paid 0) (not withholding) (= paid 0)) (> refund paid)) 7 0)))) (ite transfer (ite (not matched) 6 (ite (or (ite (> paid 0) (not withholding) (= paid 0)) (> refund paid)) 7 0)) (ite (or (ite (> paid 0) (not withholding) (= paid 0)) (> refund paid)) 7 0))))))",
+  "seconds": 10.98,
+  "usage": {
+    "input_tokens": 13144,
+    "cached_input_tokens": 8960,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 361,
+    "reasoning_output_tokens": 10
+  },
+  "result": "42 mismatches. Example (1, True, False, False, False, False, False, False, False, 0, 0) expected 0, got 7"
+}

@@ -36,6 +36,10 @@ def build():
                     "language": "TLA+" if lang == "tla" else "SMT-LIB",
                     "path": folder.name,
                     "passes": [r["result"] == "PASS" for r in runs],
+                    "attempts": [
+                        {"seconds": r["seconds"], "tokens": r["usage"]["output_tokens"]}
+                        for r in runs
+                    ],
                     "firstSeconds": runs[0]["seconds"],
                     "firstTokens": runs[0]["usage"]["output_tokens"],
                     "seconds": round(sum(r["seconds"] for r in runs), 2),

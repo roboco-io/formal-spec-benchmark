@@ -25,6 +25,13 @@ class TestDashboard(unittest.TestCase):
                 self.assertEqual(
                     row["passes"], [a["result"] == "PASS" for a in attempts]
                 )
+                self.assertEqual(
+                    row["attempts"],
+                    [
+                        {"seconds": a["seconds"], "tokens": a["usage"]["output_tokens"]}
+                        for a in attempts
+                    ],
+                )
                 self.assertEqual(row["firstSeconds"], attempts[0]["seconds"])
                 self.assertEqual(
                     row["firstTokens"], attempts[0]["usage"]["output_tokens"]

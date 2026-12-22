@@ -14,6 +14,10 @@ ops = {
 def generate(model, effort, lang, state):
     name, operators = ops[lang]
     prompt = (root / "prompt.txt").read_text().format(lang=name, ops=operators)
+    if not model.startswith("gpt-"):
+        from headless import headless
+
+        return headless(model, effort, prompt + "\nState:\n" + state)
     with tempfile.TemporaryDirectory() as work:
         start = time.monotonic()
         p = subprocess.run(

@@ -35,8 +35,19 @@ def run(model, effort, lang):
         state = data["expression"] + "\nVerifier: " + result
 
 
+models = {
+    "codex": ["gpt-6-luna", "gpt-6-sol"],
+    "agy": ["gemini-4-neon", "gemini-4-carbon"],
+    "claude": ["claude-sonnet-5-5", "claude-opus-5-5"],
+}
+
 if __name__ == "__main__":
-    for args in itertools.product(
-        ["gpt-6-luna", "gpt-6-sol"], ["low", "high"], ["smt", "tla"]
-    ):
+    selected = [m for k, v in models.items() if k in sys.argv for m in v]
+    if not selected:
+        selected = (
+            models["codex"]
+            if "new" in sys.argv
+            else list(itertools.chain.from_iterable(models.values()))
+        )
+    for args in itertools.product(selected, ["low", "high"], ["smt", "tla"]):
         run(*args)

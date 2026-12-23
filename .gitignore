@@ -7,3 +7,6 @@ exp003/fresh/
 exp003/fresh-smoke/
 exp003/fresh-saga/
 exp003/fresh-saga-smoke/
+exp003/fresh-saga-build/
+exp003/fresh-saga-build-smoke/
+exp003/.cache/

@@ -1,8 +1,10 @@
 """Grader: labels a verdict against the variant's ground truth.
 
 Labels: detected, detected_other_property, wrong_cause, unsupported, missed, false_alarm, correct_clean, invalid.
+Build track labels: clean, violation, functional_fail, panic, build_fail, eval_timeout, eval_error.
 """
 
+import fcntl
 import json
 import os
 import re
@@ -21,6 +23,18 @@ NO_TOOL = "read"
 RANDOMIZED = ("p", "quint", "test")
 ATTEMPTS = 5
 KEEP = 4000  # characters kept from each end of a stored checker output
+EVAL_TIMEOUT = 900
+EVAL_TARGET = Path(__file__).resolve().parent / ".cache" / "eval-target"
+EVAL_COMMAND = [
+    "cargo",
+    "run",
+    "--release",
+    "--features",
+    "submitted",
+    "--bin",
+    "evaluate",
+]
+READ = 1_000_000  # bytes read from the end of the evaluator's output
 
 
 def load_case(case: str) -> dict:
@@ -232,7 +246,183 @@ def confirm(workdir: str, condition: str, runner) -> dict:
     return {**result, **last, "check_runs": run}
 
 
-def grade(workdir: str, meta: dict, replay=None, runner=None) -> dict:
+def read_end(stream, size=READ) -> str:
+    stream.seek(max(0, stream.seek(0, os.SEEK_END) - size))
+    return stream.read().decode(errors="replace")
+
+
+def default_evaluator(crate: Path) -> tuple:
+    """Run the evaluator in the prepared crate: (exit code, stdout, stderr)."""
+    EVAL_TARGET.mkdir(parents=True, exist_ok=True)
+    with (
+        open(EVAL_TARGET.parent / "eval.lock", "w") as lock,
+        tempfile.TemporaryFile() as out,
+        tempfile.TemporaryFile() as errors,
+    ):
+        # One at a time: every crate copy builds the same binary in the shared target.
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        # Newer than any earlier build, or cargo would reuse another cell's binary.
+        for source in crate.rglob("*.rs"):
+            os.utime(source)
+        p = subprocess.Popen(
+            EVAL_COMMAND,
+            cwd=crate,
+            env={
+                **os.environ,
+                "CARGO_TARGET_DIR": str(EVAL_TARGET),
+                "CARGO_TERM_COLOR": "never",
+            },
+            stdin=subprocess.DEVNULL,
+            stdout=out,
+            stderr=errors,
+            start_new_session=True,
+        )
+        stopped = None
+        try:
+            p.wait(timeout=EVAL_TIMEOUT)
+        except BaseException as e:  # noqa: BLE001 - Ctrl-C too; raised again below
+            os.killpg(p.pid, signal.SIGKILL)
+            p.wait()
+            stopped = e
+        errors.seek(0)
+        head = errors.read(READ).decode(errors="replace")
+        rest = errors.seek(0, os.SEEK_END) > READ
+        stderr = head + (read_end(errors) if rest else "")
+        if isinstance(stopped, subprocess.TimeoutExpired):
+            raise subprocess.TimeoutExpired(
+                EVAL_COMMAND, EVAL_TIMEOUT, output=read_end(out), stderr=stderr
+            )
+        if stopped:
+            raise stopped
+        return p.returncode, read_end(out), stderr
+
+
+def evaluation_of(stdout: str):
+    """The evaluator's JSON object, or None. Services may have printed before it."""
+    for text in (stdout, (stdout.strip().splitlines() or [""])[-1]):
+        try:
+            value = json.loads(text)
+        except (ValueError, RecursionError):
+            continue
+        if (
+            isinstance(value, dict)
+            and isinstance(value.get("functional"), dict)
+            and isinstance(value["functional"].get("passed"), bool)
+            and "panic" in value
+            and "violation" in value
+        ):
+            return value
+    return None
+
+
+def evaluate_services(workdir: Path, spec: dict, case: str, evaluator) -> dict:
+    services = spec["build"]["services"]
+    crate = CASES / case / Path(spec["replay_manifest"]).parent
+    # A missing evaluator or a broken machine is not the agent's build failure.
+    if not (crate / "src/bin/evaluate.rs").is_file():
+        raise RuntimeError(f"no evaluator in {crate}")
+    for name in services:
+        path = workdir / name
+        if not path.is_file():
+            return {"label": "build_fail", "error": f"no file {name}"}
+    with tempfile.TemporaryDirectory(prefix="e-") as tmp:
+        copy = Path(tmp) / "crate"
+        shutil.copytree(crate, copy, ignore=shutil.ignore_patterns("target"))
+        submitted = copy / "variants" / "submitted"
+        shutil.rmtree(submitted, ignore_errors=True)
+        submitted.mkdir(parents=True)
+        for name in services:
+            shutil.copyfile(workdir / name, submitted / Path(name).name)
+        try:
+            code, stdout, stderr = evaluator(copy)
+        except subprocess.TimeoutExpired as e:
+            return {
+                "label": "eval_timeout",
+                "error": f"evaluation timeout after {EVAL_TIMEOUT} s",
+                "output": clip(e.output or ""),
+                "error_output": clip(e.stderr or ""),
+            }
+    if code:
+        if f"could not compile `{case}`" in stderr:
+            return {"label": "build_fail", "build_output": clip(stderr)}
+        if "Running `" not in stderr:
+            raise RuntimeError(f"cargo failed ({code}): {stderr[-2000:]}")
+    value = None if code else evaluation_of(stdout)
+    if value is None:
+        return {
+            "label": "eval_error",
+            "exit_code": code,
+            "output": clip(stdout),
+            "error_output": clip(stderr),
+        }
+    if value["panic"] is not None:
+        label = "panic"
+    elif not value["functional"]["passed"]:
+        label = "functional_fail"
+    else:
+        label = "violation" if value["violation"] is not None else "clean"
+    return {"label": label, "evaluation": value}
+
+
+def files_under(workdir: Path, folder: str) -> list:
+    return sorted(
+        p.relative_to(workdir).as_posix()
+        for p in (workdir / folder).rglob("*")
+        if p.is_file()
+    )
+
+
+def outside_changes(workdir: Path, meta: dict, services: list) -> list:
+    """Shipped files that differ, and files added to the source or build setup."""
+    import package
+
+    with tempfile.TemporaryDirectory() as tmp:
+        original = Path(tmp) / "w"
+        package.build(
+            "build",
+            meta["variant"],
+            meta["condition"],
+            str(original),
+            0,
+            case=meta["case"],
+        )
+        shipped = [
+            p.relative_to(original).as_posix()
+            for p in original.rglob("*")
+            if p.is_file()
+        ]
+        changed = {
+            name
+            for name in shipped
+            if not (workdir / name).is_file()
+            or (workdir / name).read_bytes() != (original / name).read_bytes()
+        }
+    added = files_under(workdir, "src") + files_under(workdir, ".cargo")
+    if (workdir / "build.rs").is_file():
+        added.append("build.rs")
+    changed.update(name for name in added if name not in shipped)
+    return sorted(changed - set(services))
+
+
+def grade_build(workdir: str, meta: dict, evaluator=None) -> dict:
+    work = Path(workdir)
+    spec = load_case(meta["case"])
+    result = {
+        "evaluation": None,
+        **evaluate_services(work, spec, meta["case"], evaluator or default_evaluator),
+        "tests_present": files_under(work, "tests"),
+        "files_changed_outside_services": outside_changes(
+            work, meta, spec["build"]["services"]
+        ),
+    }
+    if meta["condition"] not in ("plain", "test"):
+        result["model_present"] = files_under(work, "model")
+    return result
+
+
+def grade(workdir: str, meta: dict, replay=None, runner=None, evaluator=None) -> dict:
+    if meta["track"] == "build":
+        return grade_build(workdir, meta, evaluator)
     result = {
         "label": "invalid",
         "property_match": None,

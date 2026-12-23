@@ -21,6 +21,8 @@ CONDITIONS = ["tla", "p", "alloy", "quint", "z3", "read", "test"]
 ALLOWED_TOOLS = "Read,Write,Edit,Glob,Grep,Bash"
 READ_TOOLS = "Read,Glob,Grep,Write"
 TIMEOUT = 30 * 60
+BUILD_TIMEOUT = 45 * 60
+BUILD_CONDITIONS = ["plain", "test", "tla", "p", "alloy", "quint", "z3"]
 # Labels of a stored cell that has no work to grade. Only --retry-failed runs it again.
 NOT_GRADED = ("timeout", "failed")
 subprocess_run = subprocess.run
@@ -59,8 +61,17 @@ def case_names():
     return sorted(p.parent.name for p in cases.glob("*/case.json"))
 
 
-def out_dir(case, smoke=False):
-    return HERE / (load_case(case)["out"] + ("-smoke" if smoke else ""))
+def out_dir(case, smoke=False, build=False):
+    spec = load_case(case)
+    name = (spec["build"] if build else spec)["out"]
+    return HERE / (name + ("-smoke" if smoke else ""))
+
+
+def build_matrix(case: str, reps: int) -> list:
+    """Cells of the build track; "r<n>" stands where a find cell has its variant."""
+    if "build" not in load_case(case):
+        raise ValueError(f"no build track in case {case}")
+    return [("build", f"r{n}", c) for n in range(reps) for c in BUILD_CONDITIONS]
 
 
 def matrix(case: str = "transfer") -> list:
@@ -118,11 +129,12 @@ def kill_group(process):
         pass
 
 
-def stream_agent(cmd, workdir):
+def stream_agent(cmd, workdir, timeout=None):
     """Run cmd in its own process group: (exit code, stdout, stderr, transcript).
 
     A timeout or an interrupt raises, with the transcript so far on the exception.
     """
+    timeout = timeout or TIMEOUT
     start = time.monotonic()
     lines, transcript = [], []
     with tempfile.TemporaryFile() as errors:
@@ -147,7 +159,7 @@ def stream_agent(cmd, workdir):
         reader.start()
         stopped = None
         try:
-            process.wait(timeout=TIMEOUT)
+            process.wait(timeout=timeout)
         except BaseException as e:  # noqa: BLE001 - Ctrl-C too; raised again below
             stopped = e
         # Also after a normal exit: a leftover checker must not run into the next cell.
@@ -155,7 +167,7 @@ def stream_agent(cmd, workdir):
         process.wait()
         reader.join(5)
         if isinstance(stopped, subprocess.TimeoutExpired):
-            raise subprocess.TimeoutExpired(cmd, TIMEOUT, output="".join(transcript))
+            raise subprocess.TimeoutExpired(cmd, timeout, output="".join(transcript))
         if stopped:
             stopped.transcript = "".join(transcript)
             raise stopped
@@ -164,7 +176,7 @@ def stream_agent(cmd, workdir):
     return process.returncode, "".join(lines), stderr, "".join(transcript)
 
 
-def claude(prompt, workdir, condition):
+def claude(prompt, workdir, condition, timeout=None):
     tools_allowed = READ_TOOLS if condition == "read" else ALLOWED_TOOLS
     cmd = [
         "claude",
@@ -196,7 +208,7 @@ def claude(prompt, workdir, condition):
         "-p",
         prompt,
     ]
-    code, stdout, stderr, transcript = stream_agent(cmd, workdir)
+    code, stdout, stderr, transcript = stream_agent(cmd, workdir, timeout)
     if code:
         raise AgentError(stderr[-240:] + stdout[-600:], transcript)
     try:
@@ -441,7 +453,7 @@ def checker_runs(transcript_events, condition, check_cmd=None):
     `check_cmd` is the text of check.cmd, for calls like `sh check.cmd`.
     `seconds` is None when no such call has both timestamps.
     """
-    if condition == "read":  # no checker and no Bash
+    if condition in ("read", "plain"):  # no checker
         return {"count": 0, "seconds": None}
     ends = {}
     for t, block in message_blocks(transcript_events):
@@ -499,6 +511,20 @@ def other_exploration(transcript_events, condition):
     )
 
 
+def runs_cargo_test(command):
+    for words in simple_commands(command):
+        name = os.path.basename(words[0])
+        if name in SHELLS:
+            script = inline_script(words)
+            if script is not None and runs_cargo_test(script):
+                return True
+        elif name == "cargo":
+            verbs = [w for w in words[1:] if not w.startswith(("-", "+"))]
+            if verbs[:1] in (["test"], ["t"], ["nextest"]):
+                return True
+    return False
+
+
 def read_check_cmd(work):
     path = Path(work) / "check.cmd"
     if path.is_symlink() or not path.is_file():
@@ -506,9 +532,14 @@ def read_check_cmd(work):
     return path.read_text(errors="replace")
 
 
-def transcript_stats(text, condition, work):
+def transcript_stats(text, condition, work, track=None):
     events = parse_transcript(text)
-    return {
+    stats = {}
+    if track == "build" and condition != "test":
+        stats["ran_cargo_test"] = any(
+            runs_cargo_test(command) for _, command in bash_calls(events).values()
+        )
+    return stats | {
         "checker_runs": checker_runs(events, condition, read_check_cmd(work)),
         "other_exploration": other_exploration(events, condition),
     }
@@ -639,7 +670,10 @@ def recompute(cell_dir, record):
     if transcript.is_file():
         record.update(
             transcript_stats(
-                transcript.read_text(), record["condition"], cell_dir / "work"
+                transcript.read_text(),
+                record["condition"],
+                cell_dir / "work",
+                record["track"],
             )
         )
 
@@ -756,8 +790,14 @@ def run_one(
                 "seconds": seconds,
             }
 
+        limit = BUILD_TIMEOUT if track == "build" else TIMEOUT
+        longer = {"timeout": limit} if track == "build" else {}
+
         try:
-            data = (agent or claude)(meta["prompt"], work, condition)
+            if agent:
+                data = agent(meta["prompt"], work, condition)
+            else:
+                data = claude(meta["prompt"], work, condition, **longer)
             seconds = round(time.monotonic() - start, 2)
             models = list(data.get("modelUsage", {}))
             if model_id() not in models:  # auxiliary models are allowed
@@ -766,7 +806,7 @@ def run_one(
             record = {
                 **cell_record(seconds),
                 **usage_fields(data["usage"], data["modelUsage"]),
-                **transcript_stats(text, condition, work),
+                **transcript_stats(text, condition, work, track),
                 "num_turns": data["num_turns"],
                 "result": data.get("result"),
                 "grade": {"label": "ungraded"},
@@ -786,14 +826,14 @@ def run_one(
                 usage, partial = data["usage"], False
                 model_usage = data.get("modelUsage") or {}
             error = (
-                f"agent timeout after {TIMEOUT} s"
+                f"agent timeout after {limit} s"
                 if timed_out
                 else f"{type(e).__name__}: {str(e)[:240]}"
             )
             record = {
                 **cell_record(seconds),
                 **usage_fields(usage, model_usage),
-                **transcript_stats(text, condition, work),
+                **transcript_stats(text, condition, work, track),
                 "usage_partial": partial,
                 "num_turns": (data or {}).get("num_turns"),
                 "result": (data or {}).get("result"),
@@ -835,9 +875,11 @@ def export(out, dest):
     return 0 if paths else 1
 
 
-def smoke(go, seed, retry_failed=False, case="transfer"):
+def smoke(go, seed, retry_failed=False, case="transfer", build=False):
     """One cell, kept apart from the pilot, to check the real agent call by hand."""
-    cell, out = tuple(load_case(case)["smoke"]), out_dir(case, smoke=True)
+    spec = load_case(case)
+    cell = tuple((spec["build"] if build else spec)["smoke"])
+    out = out_dir(case, smoke=True, build=build)
     print(f"model: {model_id()}")
     print(f"effort: {effort_level()}")
     print("smoke cell:", *cell)
@@ -866,7 +908,11 @@ def smoke(go, seed, retry_failed=False, case="transfer"):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--go", action="store_true", help="call the model")
-    parser.add_argument("--case", default="transfer", choices=case_names())
+    parser.add_argument(
+        "--case",
+        choices=case_names(),
+        help="default: transfer (saga with --track build)",
+    )
     parser.add_argument(
         "--out", help="default: the case's folder (with -smoke for --smoke)"
     )
@@ -884,24 +930,49 @@ def main(argv=None):
     )
     parser.add_argument("--export", metavar="DIR", help="copy results for publishing")
     parser.add_argument(
-        "--condition", action="append", choices=CONDITIONS, help="repeatable"
+        "--condition",
+        action="append",
+        choices=sorted({*CONDITIONS, *BUILD_CONDITIONS}),
+        help="repeatable",
     )
     parser.add_argument(
-        "--track", action="append", choices=["code", "design"], help="repeatable"
+        "--track",
+        action="append",
+        choices=["code", "design", "build"],
+        help="repeatable; build cells are selected only by --track build",
     )
+    parser.add_argument("--reps", type=int, help="build track: cells per condition")
     args = parser.parse_args(argv)
-    if (args.condition or args.track) and (args.smoke or args.regrade or args.export):
-        parser.error("--condition and --track only select cells to run")
+    build = "build" in (args.track or [])
+    if build and set(args.track) != {"build"}:
+        parser.error("--track build cannot be mixed with the other tracks")
+    args.case = args.case or ("saga" if build else "transfer")
+    spec = load_case(args.case)
+    if build and "build" not in spec:
+        parser.error(f"case {args.case} has no build track")
+    allowed = BUILD_CONDITIONS if build else CONDITIONS
+    wrong = [c for c in args.condition or [] if c not in allowed]
+    if wrong:
+        parser.error(f"--condition {wrong[0]} is not a condition of this track")
+    if args.reps is not None and (not build or args.reps < 1):
+        parser.error("--reps needs --track build and a number from 1")
+    selects = args.condition or (args.track and not build) or args.reps
+    if selects and (args.smoke or args.regrade or args.export):
+        parser.error("--condition, --track and --reps only select cells to run")
     if args.smoke and args.out:
-        parser.error(f"--smoke always writes to {out_dir(args.case, True).name}/")
-    args.out = args.out or str(out_dir(args.case, args.smoke))
+        name = out_dir(args.case, True, build).name
+        parser.error(f"--smoke always writes to {name}/")
+    args.out = args.out or str(out_dir(args.case, args.smoke, build))
     if args.export:
         return export(args.out, args.export)
     if args.regrade:
         return regrade(args.out)
     if args.smoke:
-        return smoke(args.go, args.seed, args.retry_failed, args.case)
-    cells = matrix(args.case)
+        return smoke(args.go, args.seed, args.retry_failed, args.case, build)
+    if build:
+        cells = build_matrix(args.case, args.reps or spec["build"]["reps"])
+    else:
+        cells = matrix(args.case)
     random.Random(args.seed).shuffle(cells)
     # Filtered after the shuffle: the chosen cells keep their order of the full run.
     cells = [

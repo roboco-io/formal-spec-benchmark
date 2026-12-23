@@ -20,5 +20,18 @@
     "src/orchestrator.rs": "rust/variants/{variant}/orchestrator.rs",
     "src/wallet.rs": "rust/variants/{variant}/wallet.rs",
     "src/merchant.rs": "rust/variants/{variant}/merchant.rs"
+  },
+  "build": {
+    "out": "fresh-saga-build",
+    "smoke": ["build", "r0", "plain"],
+    "reps": 5,
+    "files": {
+      "src/sim.rs": "rust/src/sim.rs",
+      "src/engine.rs": "rust/src/engine.rs",
+      "src/orchestrator.rs": "skeleton/orchestrator.rs",
+      "src/wallet.rs": "skeleton/wallet.rs",
+      "src/merchant.rs": "skeleton/merchant.rs"
+    },
+    "services": ["src/orchestrator.rs", "src/wallet.rs", "src/merchant.rs"]
   }
 }

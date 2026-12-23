@@ -47,6 +47,26 @@ OTHER_BLOCKS = {
     "for `no_violation`, all tests pass.",
 }
 
+# The build track: the agent writes the services. Its own blocks, the same tools.
+BUILD_CONDITIONS = ("plain", "test", *TOOLS)
+BUILD_BLOCKS = {
+    "plain": "Method: implementation only. Check your work with `cargo build` only. "
+    "Do not write tests or formal models, and do not run the system.",
+    "test": "Method: Rust tests. Write tests under `tests/` that build the system with `saga::engine` (see `src/lib.rs`), "
+    "drive it with schedule steps and assert the properties.\n"
+    "Run them with `cargo test` and fix the services until they pass. "
+    "Do not write a formal model and do not use any other checking tool.",
+}
+BUILD_TOOL_BLOCK = (
+    "Method: {name}. Before you write any Rust, write a model of your protocol in `{model}` for this checker. "
+    "State S1, S2, S3, S4 and S5 as checked properties, and include the faults of the environment: "
+    "message loss, redelivery, reordering, timer firing, and crash and restart.\n"
+    "Base command: `{command}`\n"
+    "{extra}\n"
+    "Run the checker and revise the design until it reports no violation. "
+    "Then implement exactly that design in Rust and check it with `cargo build` only. Do not write Rust tests."
+)
+
 
 def load_case(case):
     """The manifest of a case, cases/<case>/case.json."""
@@ -63,12 +83,8 @@ def commands():
     return tools.COMMANDS
 
 
-def tool_block(condition, spec):
-    if condition in OTHER_BLOCKS:
-        block = OTHER_BLOCKS[condition].replace("{subject}", spec["prompt"]["subject"])
-        if condition == "test" and spec["test_hint"]:
-            block += "\n" + spec["test_hint"]
-        return block
+def tool_parts(condition, spec):
+    """(tool name, model file, extra instruction, command) for this case."""
 
     def named(text):
         model = spec["model"]
@@ -76,7 +92,27 @@ def tool_block(condition, spec):
 
     name, model, extra = TOOLS[condition]
     model, extra = named(model), named(extra)
-    command = commands()[condition].replace("{file}", model)
+    return name, model, extra, commands()[condition].replace("{file}", model)
+
+
+def build_block(condition, spec):
+    if condition in BUILD_BLOCKS:
+        return BUILD_BLOCKS[condition]
+    block = BUILD_TOOL_BLOCK
+    parts = zip(("name", "model", "extra", "command"), tool_parts(condition, spec))
+    for key, text in parts:
+        block = block.replace("{" + key + "}", text)
+    return block
+
+
+def tool_block(condition, spec):
+    if condition in OTHER_BLOCKS:
+        block = OTHER_BLOCKS[condition].replace("{subject}", spec["prompt"]["subject"])
+        if condition == "test" and spec["test_hint"]:
+            block += "\n" + spec["test_hint"]
+        return block
+
+    name, model, extra, command = tool_parts(condition, spec)
     return f"Method: {name}. This is a checking tool; write the model to `{model}`.\nBase command: `{command}` (`check.cmd` must run this checker itself, options allowed, not print a saved result).\n{extra}"
 
 
@@ -104,7 +140,7 @@ def library(source):
 
 def manifest(source):
     """The source Cargo.toml without any binary, test or bench target, plus proptest."""
-    keep = ("package", "lib", "features", "dependencies")
+    keep = ("package", "lib", "dependencies")
     sections = re.split(r"^(?=\[)", source, flags=re.MULTILINE)
     text = "".join(
         s
@@ -118,6 +154,20 @@ def manifest(source):
     return text.rstrip() + "\n\n[workspace]\n"
 
 
+def write_crate(root, spec, files, variant, out):
+    """requirements-independent part of a code workspace: manifest, lib.rs, sources."""
+    rust = root / "rust"
+    (out / "src").mkdir()
+    (out / "Cargo.toml").write_text(manifest((rust / "Cargo.toml").read_text()))
+    if spec["lib_template"]:
+        lib = (root / spec["lib_template"]).read_text()
+    else:
+        lib = library((rust / "src" / "lib.rs").read_text())
+    (out / "src" / "lib.rs").write_text(lib)
+    for target, source in files.items():
+        shutil.copyfile(root / source.replace("{variant}", variant), out / target)
+
+
 def build(
     track: str,
     variant: str,
@@ -126,22 +176,33 @@ def build(
     seed: int,
     case: str = "transfer",
 ) -> dict:
+    """A workspace and its prompt. In the build track, variant "r<n>" is repetition n."""
     spec = load_case(case)
-    if track not in ("code", "design"):
+    building = track == "build" and "build" in spec
+    if track not in ("code", "design") and not building:
         raise ValueError(f"unknown track: {track}")
-    if variant not in spec["variants"]:
+    if building:
+        known = re.fullmatch(r"r(0|[1-9]\d*)", variant)
+    else:
+        known = variant in spec["variants"]
+    if not known:
         raise ValueError(f"unknown variant: {variant}")
-    if condition not in TOOLS and condition not in OTHER_BLOCKS:
+    conditions = BUILD_CONDITIONS if building else (*TOOLS, *OTHER_BLOCKS)
+    if condition not in conditions:
         raise ValueError(f"unknown condition: {condition}")
-    if condition == "test" and track != "code":
+    if condition == "test" and track == "design":
         raise ValueError("test needs track code")
     out = Path(dest)
     if out.exists() and any(out.iterdir()):
         raise ValueError(f"dest is not empty: {dest}")
-    prompt = (HERE / "prompt.txt").read_text()
-    for name, text in spec["prompt"].items():
-        prompt = prompt.replace("{" + name + "}", text)
-    prompt = prompt.replace("{tool}", tool_block(condition, spec))
+    if building:
+        prompt = (HERE / "prompt_build.txt").read_text()
+        prompt = prompt.replace("{method}", build_block(condition, spec))
+    else:
+        prompt = (HERE / "prompt.txt").read_text()
+        for name, text in spec["prompt"].items():
+            prompt = prompt.replace("{" + name + "}", text)
+        prompt = prompt.replace("{tool}", tool_block(condition, spec))
 
     root = CASES / case
     out.mkdir(parents=True, exist_ok=True)
@@ -149,21 +210,13 @@ def build(
     if track == "design":
         shutil.copyfile(root / "design" / f"{variant}.md", out / "design.md")
     else:
-        rust = root / "rust"
-        (out / "src").mkdir()
-        (out / "Cargo.toml").write_text(manifest((rust / "Cargo.toml").read_text()))
-        if spec["lib_template"]:
-            lib = (root / spec["lib_template"]).read_text()
-        else:
-            lib = library((rust / "src" / "lib.rs").read_text())
-        (out / "src" / "lib.rs").write_text(lib)
-        for target, source in spec["files"].items():
-            shutil.copyfile(root / source.replace("{variant}", variant), out / target)
+        files = spec["build"]["files"] if building else spec["files"]
+        write_crate(root, spec, files, variant, out)
 
     # Transfer keys have no case part, so the ids of its stored cells stay valid.
     prefix = "" if case == "transfer" else f"{case}:"
     key = f"{seed}:{prefix}{track}:{variant}:{condition}"
-    return {
+    meta = {
         "id": hashlib.sha256(key.encode()).hexdigest()[:6],
         "case": case,
         "track": track,
@@ -171,3 +224,6 @@ def build(
         "condition": condition,
         "prompt": prompt,
     }
+    if building:
+        meta["rep"] = int(variant[1:])
+    return meta

@@ -1,0 +1,15 @@
+You are implementing a payment saga system.
+
+The working folder holds `requirements.md`, which states the business rules, the environment and the properties, and a Rust crate. The message and service types are in `src/sim.rs`, the engine that delivers messages is in `src/engine.rs`, `src/lib.rs` builds the system, and the three services are in `src/orchestrator.rs`, `src/wallet.rs` and `src/merchant.rs`. The three service files are skeletons. Read `requirements.md` first.
+
+Your task: implement the three services so that the system meets the business rules and the properties S1, S2, S3, S4 and S5 of `requirements.md` in the environment that it describes.
+
+Of the source code, change only `src/orchestrator.rs`, `src/wallet.rs` and `src/merchant.rs`. Keep the signatures of their public types, constructors and trait implementations. The result must compile with `cargo build`.
+
+Use exactly this method:
+
+{method}
+
+The three service files are the deliverable. An independent evaluation runs after you finish. This task has no verdict: do not write `verdict.json`. The section "How to report a result" of `requirements.md` matters here only for what it says about how the system runs.
+
+Work only inside the working folder.

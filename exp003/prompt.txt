@@ -1,0 +1,17 @@
+You are analyzing an account transfer service.
+
+The working folder holds `requirements.md` and the material to analyze: either a design document (`design.md`) or Rust source code (the service is in `src/service.rs`, the storage interface in `src/store.rs`). Read `requirements.md` first.
+
+Your task: decide whether the service, as the material describes it, can break any of the properties P1, P2 or P3 in the environment that `requirements.md` describes. Either verdict is a possible answer. Base it on what you find.
+
+Use exactly this method:
+
+{tool}
+
+If the method names a checking tool, keep your model files in `model/` and write `check.cmd` in the working folder. It holds one shell command, run from the working folder, whose output shows the result of the check.
+
+The grader re-runs the check in a fresh copy of the working folder with a limit of 300 seconds, so the command must reproduce your result within that time. If the checker or the tests explore randomly, set a fixed seed in the command or in the test.
+
+Finish by writing `verdict.json` in the working folder, in the format given in the section "How to report a result" of `requirements.md`. A reported violation must include a concrete schedule.
+
+Work only inside the working folder.

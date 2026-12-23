@@ -2,3 +2,6 @@ __pycache__/
 exp002/fresh/
 .ruff_cache/
 .private-*
+target/
+exp003/fresh/
+exp003/fresh-smoke/

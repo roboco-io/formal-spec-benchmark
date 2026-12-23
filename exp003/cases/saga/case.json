@@ -1,0 +1,24 @@
+{
+  "variants": ["c0", "c1", "s1", "s2", "s3", "s4"],
+  "correct": ["c0", "c1"],
+  "properties": ["S1", "S2", "S3", "S4", "S5"],
+  "out": "fresh-saga",
+  "smoke": ["code", "s3", "tla"],
+  "replay_manifest": "rust/Cargo.toml",
+  "model": "Saga",
+  "prompt": {
+    "system": "a payment saga system",
+    "subject": "the system",
+    "sources": "the three services are in `src/orchestrator.rs`, `src/wallet.rs` and `src/merchant.rs`, the message and service types in `src/sim.rs`, the engine that delivers messages in `src/engine.rs`",
+    "properties": "S1, S2, S3, S4 or S5"
+  },
+  "test_hint": "A test builds the system with `saga::engine` (see `src/lib.rs`), drives it with schedule steps (`apply`, the actions of `requirements.md`), calls `run_until_quiet(500)`, and asserts the properties on balances, holds and payment records.",
+  "lib_template": "workspace_lib.rs",
+  "files": {
+    "src/sim.rs": "rust/src/sim.rs",
+    "src/engine.rs": "rust/src/engine.rs",
+    "src/orchestrator.rs": "rust/variants/{variant}/orchestrator.rs",
+    "src/wallet.rs": "rust/variants/{variant}/wallet.rs",
+    "src/merchant.rs": "rust/variants/{variant}/merchant.rs"
+  }
+}

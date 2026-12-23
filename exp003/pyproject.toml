@@ -15,4 +15,5 @@ test = ["pytest"]
 py-modules = ["package", "tools", "grade"]
 
 [tool.pytest.ini_options]
+markers = ["slow: long-running tests"]
 testpaths = ["tests"]

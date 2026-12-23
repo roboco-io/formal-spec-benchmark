@@ -17,9 +17,6 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SMOKE_OUT = HERE / "fresh-smoke"
-SMOKE_CELL = ("code", "v3", "tla")
-VARIANTS = ["v0", "v1", "v2", "v3", "v4"]
 CONDITIONS = ["tla", "p", "alloy", "quint", "z3", "read", "test"]
 ALLOWED_TOOLS = "Read,Write,Edit,Glob,Grep,Bash"
 READ_TOOLS = "Read,Glob,Grep,Write"
@@ -51,11 +48,26 @@ def claude_version():
     return p.stdout.strip()
 
 
-def matrix():
+def load_case(case):
+    """The manifest of a case, cases/<case>/case.json."""
+    path = Path(__file__).resolve().parent / "cases" / case / "case.json"
+    return json.loads(path.read_text())
+
+
+def case_names():
+    cases = Path(__file__).resolve().parent / "cases"
+    return sorted(p.parent.name for p in cases.glob("*/case.json"))
+
+
+def out_dir(case, smoke=False):
+    return HERE / (load_case(case)["out"] + ("-smoke" if smoke else ""))
+
+
+def matrix(case: str = "transfer") -> list:
     return [
         (track, variant, condition)
         for track in ["code", "design"]
-        for variant in VARIANTS
+        for variant in load_case(case)["variants"]
         for condition in CONDITIONS
         if not (track == "design" and condition == "test")
     ]
@@ -700,6 +712,7 @@ def run_one(
     grader=None,
     seed=0,
     retry_failed=False,
+    case="transfer",
 ):
     old, record = find(out, (track, variant, condition))
     if record:
@@ -722,7 +735,7 @@ def run_one(
     # or the project instructions by looking at parent directories.
     with tempfile.TemporaryDirectory(prefix="w-") as tmp:
         work = str(Path(tmp) / "work")
-        meta = package.build(track, variant, condition, work, seed)
+        meta = package.build(track, variant, condition, work, seed, case=case)
         version = claude_version()
         cell_dir = Path(out) / meta["id"]
         start = time.monotonic()
@@ -731,6 +744,7 @@ def run_one(
         def cell_record(seconds):
             return {
                 "id": meta["id"],
+                "case": case,
                 "track": track,
                 "variant": variant,
                 "condition": condition,
@@ -821,25 +835,26 @@ def export(out, dest):
     return 0 if paths else 1
 
 
-def smoke(go, seed, retry_failed=False):
+def smoke(go, seed, retry_failed=False, case="transfer"):
     """One cell, kept apart from the pilot, to check the real agent call by hand."""
+    cell, out = tuple(load_case(case)["smoke"]), out_dir(case, smoke=True)
     print(f"model: {model_id()}")
     print(f"effort: {effort_level()}")
-    print("smoke cell:", *SMOKE_CELL)
-    print(f"out: {SMOKE_OUT}")
+    print("smoke cell:", *cell)
+    print(f"out: {out}")
     if not go:
         return 0
-    if finished(SMOKE_OUT, SMOKE_CELL):
+    if finished(out, cell):
         print("showing the saved result; delete the out directory to call again")
     try:
         record = run_one(
-            *SMOKE_CELL, str(SMOKE_OUT), seed=seed, retry_failed=retry_failed
+            *cell, str(out), seed=seed, retry_failed=retry_failed, case=case
         )
     except Exception as e:  # noqa: BLE001 - report any failure of the one cell
         print(f"failed: {type(e).__name__}: {str(e)[:600]}", file=sys.stderr)
-        print(f"saved output, if any: {SMOKE_OUT / 'failed'}", file=sys.stderr)
+        print(f"saved output, if any: {out / 'failed'}", file=sys.stderr)
         return 1
-    cell_dir = SMOKE_OUT / record["id"]
+    cell_dir = out / record["id"]
     print("label:", record["grade"]["label"])
     print("modelUsage:", json.dumps(record["model_usage"]))
     print("effort:", record["effort"])
@@ -851,7 +866,10 @@ def smoke(go, seed, retry_failed=False):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--go", action="store_true", help="call the model")
-    parser.add_argument("--out", help="default: fresh/ (fresh-smoke/ with --smoke)")
+    parser.add_argument("--case", default="transfer", choices=case_names())
+    parser.add_argument(
+        "--out", help="default: the case's folder (with -smoke for --smoke)"
+    )
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument(
         "--regrade",
@@ -875,15 +893,15 @@ def main(argv=None):
     if (args.condition or args.track) and (args.smoke or args.regrade or args.export):
         parser.error("--condition and --track only select cells to run")
     if args.smoke and args.out:
-        parser.error("--smoke always writes to fresh-smoke/")
-    args.out = args.out or str(SMOKE_OUT if args.smoke else HERE / "fresh")
+        parser.error(f"--smoke always writes to {out_dir(args.case, True).name}/")
+    args.out = args.out or str(out_dir(args.case, args.smoke))
     if args.export:
         return export(args.out, args.export)
     if args.regrade:
         return regrade(args.out)
     if args.smoke:
-        return smoke(args.go, args.seed, args.retry_failed)
-    cells = matrix()
+        return smoke(args.go, args.seed, args.retry_failed, args.case)
+    cells = matrix(args.case)
     random.Random(args.seed).shuffle(cells)
     # Filtered after the shuffle: the chosen cells keep their order of the full run.
     cells = [
@@ -903,7 +921,11 @@ def main(argv=None):
     for cell in cells:
         try:
             record = run_one(
-                *cell, args.out, seed=args.seed, retry_failed=args.retry_failed
+                *cell,
+                args.out,
+                seed=args.seed,
+                retry_failed=args.retry_failed,
+                case=args.case,
             )
             print(*cell, record["grade"]["label"], flush=True)
         except UnexpectedModel as e:

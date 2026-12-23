@@ -14,7 +14,7 @@ import tempfile
 import time
 from pathlib import Path
 
-MANIFEST = Path(__file__).resolve().parent / "cases/transfer/rust/Cargo.toml"
+CASES = Path(__file__).resolve().parent / "cases"
 TIMEOUT = 300
 NO_TOOL = "read"
 # These explore randomly, so one more run can miss what the agent's run found.
@@ -23,7 +23,12 @@ ATTEMPTS = 5
 KEEP = 4000  # characters kept from each end of a stored checker output
 
 
-def default_replay(variant: str, schedule: dict) -> dict:
+def load_case(case: str) -> dict:
+    return json.loads((CASES / case / "case.json").read_text())
+
+
+def default_replay(variant: str, schedule: dict, case: str = "transfer") -> dict:
+    manifest = CASES / case / load_case(case)["replay_manifest"]
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "schedule.json"
         path.write_text(json.dumps(schedule))
@@ -33,7 +38,7 @@ def default_replay(variant: str, schedule: dict) -> dict:
                 "run",
                 "--quiet",
                 "--manifest-path",
-                str(MANIFEST),
+                str(manifest),
                 "--bin",
                 "replay",
                 "--",
@@ -81,10 +86,10 @@ def read_verdict(workdir: str) -> dict:
     return v
 
 
-def claim_error(verdict: dict):
+def claim_error(verdict: dict, properties: list):
     """What is wrong with a violation claim, or None."""
-    if verdict.get("property") not in ("P1", "P2", "P3"):
-        return "property must be P1, P2 or P3"
+    if verdict.get("property") not in properties:
+        return f"property must be {', '.join(properties[:-1])} or {properties[-1]}"
     if not isinstance(verdict.get("schedule"), dict):
         return "schedule must be an object"
     return None
@@ -148,7 +153,12 @@ def restore_src(workdir: str, meta: dict) -> bool:
     with tempfile.TemporaryDirectory() as tmp:
         original = Path(tmp) / "w"
         package.build(
-            meta["track"], meta["variant"], meta["condition"], str(original), 0
+            meta["track"],
+            meta["variant"],
+            meta["condition"],
+            str(original),
+            0,
+            case=meta.get("case", "transfer"),
         )
         real_dir = src.is_dir() and not src.is_symlink()
         modified = not real_dir or snapshot(src) != snapshot(original / "src")
@@ -235,20 +245,21 @@ def grade(workdir: str, meta: dict, replay=None, runner=None) -> dict:
     except (OSError, ValueError) as e:
         return {**result, "error": f"verdict.json: {e}"}
 
-    correct = meta["variant"] == "v0"
+    case = meta.get("case", "transfer")
+    spec = load_case(case)
+    properties = spec["properties"]
+    correct = meta["variant"] in spec["correct"]
     if verdict["verdict"] == "no_violation":
         return {**result, "label": "correct_clean" if correct else "missed"}
 
-    problem = claim_error(verdict)
+    problem = claim_error(verdict, properties)
     if problem:
         # On the correct variant every claimed violation is a false alarm, well formed or not.
         if not correct:
             return {**result, "error": f"verdict.json: {problem}"}
         result["verdict_error"] = problem
     claimed = verdict.get("property")
-    claimed = result["claimed_property"] = (
-        claimed if claimed in ("P1", "P2", "P3") else None
-    )
+    claimed = result["claimed_property"] = claimed if claimed in properties else None
     if meta["condition"] != NO_TOOL:
         if meta["condition"] == "test":
             result["src_modified"] = restore_src(workdir, meta)
@@ -261,8 +272,13 @@ def grade(workdir: str, meta: dict, replay=None, runner=None) -> dict:
     schedule = verdict.get("schedule")
     violations = []
     if isinstance(schedule, dict):
-        replayed = (replay or default_replay)(meta["variant"], schedule)
+        if replay:
+            replayed = replay(meta["variant"], schedule)
+        else:
+            replayed = default_replay(meta["variant"], schedule, case)
         violations = result["replay_violations"] = list(replayed["violations"])
+        if "skipped_steps" in replayed:
+            result["skipped_steps"] = replayed["skipped_steps"]
         if "replay_error" in replayed:
             result["replay_error"] = replayed["replay_error"]
         result["property_match"] = claimed in violations

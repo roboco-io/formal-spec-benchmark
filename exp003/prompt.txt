@@ -1,8 +1,8 @@
-You are analyzing an account transfer service.
+You are analyzing {system}.
 
-The working folder holds `requirements.md` and the material to analyze: either a design document (`design.md`) or Rust source code (the service is in `src/service.rs`, the storage interface in `src/store.rs`). Read `requirements.md` first.
+The working folder holds `requirements.md` and the material to analyze: either a design document (`design.md`) or Rust source code ({sources}). Read `requirements.md` first.
 
-Your task: decide whether the service, as the material describes it, can break any of the properties P1, P2 or P3 in the environment that `requirements.md` describes. Either verdict is a possible answer. Base it on what you find.
+Your task: decide whether {subject}, as the material describes it, can break any of the properties {properties} in the environment that `requirements.md` describes. Either verdict is a possible answer. Base it on what you find.
 
 Use exactly this method:
 

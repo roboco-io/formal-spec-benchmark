@@ -22,7 +22,7 @@ REAL_POPEN, REAL_KILLPG = subprocess.Popen, os.killpg
 MODEL = "claude-sonnet-5-6"
 
 
-def fake_build(track, variant, condition, dest, seed):
+def fake_build(track, variant, condition, dest, seed, case="transfer"):
     Path(dest).mkdir(parents=True, exist_ok=True)
     (Path(dest) / "requirements.md").write_text("req")
     return {
@@ -439,7 +439,7 @@ def test_auxiliary_models_are_counted(tmp_path, grader):
 def test_smoke_runs_one_cell_apart_from_the_pilot(
     tmp_path, grader, monkeypatch, capsys
 ):
-    monkeypatch.setattr(run, "SMOKE_OUT", tmp_path / "fresh-smoke")
+    monkeypatch.setattr(run, "HERE", tmp_path)
     calls = []
 
     def agent(prompt, workdir, condition):

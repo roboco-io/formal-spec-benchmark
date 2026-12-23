@@ -65,10 +65,12 @@ def producers(tmp_path, monkeypatch):
     """Fake case tree and tools.COMMANDS; the real ones with SUPERLITE_REAL=1."""
     if REAL:
         return
-    root = tmp_path / "case"
+    root = tmp_path / "cases" / "transfer"
     for d in ("rust/src/bin", "rust/tests", "design"):
         (root / d).mkdir(parents=True)
     (root / "requirements.md").write_text("# requirements\n")
+    real = Path(package.__file__).parent / "cases/transfer/case.json"
+    shutil.copyfile(real, root / "case.json")
     (root / "rust/Cargo.toml").write_text(FAKE_CARGO)
     (root / "rust/src/lib.rs").write_text(FAKE_LIB)
     (root / "rust/src/store.rs").write_text("pub trait Store {}\n")
@@ -81,7 +83,7 @@ def producers(tmp_path, monkeypatch):
     fake = types.ModuleType("tools")
     fake.COMMANDS = {c: f"fake-{c} check {{file}}" for c in TOOL_CONDITIONS}
     monkeypatch.setitem(sys.modules, "tools", fake)
-    monkeypatch.setattr(package, "CASE_ROOT", root)
+    monkeypatch.setattr(package, "CASES", tmp_path / "cases")
 
 
 def files(dest):
@@ -104,7 +106,7 @@ def test_code_workspace_files(tmp_path):
         "src/service.rs",
         "src/store.rs",
     ]
-    src = package.CASE_ROOT / "rust/src/v2.rs"
+    src = package.CASES / "transfer/rust/src/v2.rs"
     assert (dest / "src/service.rs").read_text() == src.read_text()
     lib = (dest / "src/lib.rs").read_text()
     assert re.findall(r"\bmod (\w+)", lib) == ["store", "service"]
@@ -119,7 +121,7 @@ def test_design_workspace_files(tmp_path):
     _, dest = build(tmp_path, "design", "v3", "alloy")
     assert files(dest) == ["design.md", "requirements.md"]
     assert (dest / "design.md").read_text() == (
-        package.CASE_ROOT / "design/v3.md"
+        package.CASES / "transfer/design/v3.md"
     ).read_text()
 
 
@@ -138,12 +140,15 @@ def test_id_is_deterministic_for_seed(tmp_path):
     c, _ = build(tmp_path, "code", "v2", "tla", name="c", seed=8)
     assert a["id"] == b["id"] != c["id"]
     assert re.fullmatch(r"[0-9a-f]{6}", a["id"])
-    assert set(a) == {"id", "track", "variant", "condition", "prompt"}
+    assert set(a) == {"id", "case", "track", "variant", "condition", "prompt"}
+    assert a["case"] == "transfer"
     assert (a["track"], a["variant"], a["condition"]) == ("code", "v2", "tla")
 
 
 def test_prompt_differs_only_in_tool_block(tmp_path):
     body = (Path(package.__file__).parent / "prompt.txt").read_text()
+    for name, text in package.load_case("transfer")["prompt"].items():
+        body = body.replace("{" + name + "}", text)
     head, tail = body.split("{tool}")
     blocks = []
     for track in ("code", "design"):
@@ -258,13 +263,12 @@ def test_non_empty_dest_is_refused(tmp_path):
 
 @pytest.mark.slow
 @pytest.mark.skipif(
-    not (package.CASE_ROOT / "rust/src/v4.rs").exists() or not shutil.which("cargo"),
+    not (package.CASES / "transfer/rust/src/v4.rs").exists()
+    or not shutil.which("cargo"),
     reason="rust crate not present",
 )
 def test_code_workspace_compiles(tmp_path, monkeypatch):
-    monkeypatch.setattr(
-        package, "CASE_ROOT", Path(package.__file__).parent / "cases/transfer"
-    )
+    monkeypatch.setattr(package, "CASES", Path(package.__file__).parent / "cases")
     monkeypatch.setitem(
         sys.modules, "tools", types.SimpleNamespace(COMMANDS={"tla": "tlc {file}"})
     )

@@ -1,0 +1,312 @@
+{
+  "c0": {
+    "correct": true,
+    "broken": [],
+    "witness_length": null,
+    "witness": null,
+    "witness_properties": [],
+    "searches": [
+      {
+        "payments": 1,
+        "depth": 10,
+        "states": 398336
+      },
+      {
+        "payments": 2,
+        "depth": 8,
+        "states": 920146
+      }
+    ]
+  },
+  "c1": {
+    "correct": true,
+    "broken": [],
+    "witness_length": null,
+    "witness": null,
+    "witness_properties": [],
+    "searches": [
+      {
+        "payments": 1,
+        "depth": 10,
+        "states": 398336
+      },
+      {
+        "payments": 2,
+        "depth": 8,
+        "states": 920146
+      }
+    ]
+  },
+  "s1": {
+    "correct": false,
+    "broken": [
+      "S2",
+      "S3"
+    ],
+    "witness_length": 3,
+    "witness": {
+      "initial": {
+        "wallets": {
+          "alice": 60
+        },
+        "merchants": {
+          "shop": 0
+        }
+      },
+      "payments": [
+        {
+          "id": "p1",
+          "payer": "alice",
+          "merchant": "shop",
+          "amount": 40
+        }
+      ],
+      "steps": [
+        {
+          "start": "p1"
+        },
+        {
+          "timeout": "p1"
+        },
+        {
+          "deliver": {
+            "to": "wallet",
+            "type": "Cancel",
+            "payment": "p1"
+          }
+        }
+      ]
+    },
+    "witness_properties": [
+      "S2",
+      "S3"
+    ],
+    "searches": [
+      {
+        "payments": 1,
+        "depth": 10,
+        "states": 398443
+      },
+      {
+        "payments": 2,
+        "depth": 8,
+        "states": 915906
+      }
+    ]
+  },
+  "s2": {
+    "correct": false,
+    "broken": [
+      "S1",
+      "S2"
+    ],
+    "witness_length": 4,
+    "witness": {
+      "initial": {
+        "wallets": {
+          "alice": 60
+        },
+        "merchants": {
+          "shop": 0
+        }
+      },
+      "payments": [
+        {
+          "id": "p1",
+          "payer": "alice",
+          "merchant": "shop",
+          "amount": 40
+        }
+      ],
+      "steps": [
+        {
+          "start": "p1"
+        },
+        {
+          "deliver": {
+            "to": "wallet",
+            "type": "Reserve",
+            "payment": "p1"
+          }
+        },
+        {
+          "deliver": {
+            "to": "orchestrator",
+            "type": "Reserved",
+            "payment": "p1"
+          }
+        },
+        {
+          "timeout": "p1"
+        }
+      ]
+    },
+    "witness_properties": [
+      "S1",
+      "S2"
+    ],
+    "searches": [
+      {
+        "payments": 1,
+        "depth": 10,
+        "states": 550808
+      },
+      {
+        "payments": 2,
+        "depth": 8,
+        "states": 938070
+      }
+    ]
+  },
+  "s3": {
+    "correct": false,
+    "broken": [
+      "S1",
+      "S2"
+    ],
+    "witness_length": 6,
+    "witness": {
+      "initial": {
+        "wallets": {
+          "alice": 60
+        },
+        "merchants": {
+          "shop": 0
+        }
+      },
+      "payments": [
+        {
+          "id": "p1",
+          "payer": "alice",
+          "merchant": "shop",
+          "amount": 40
+        }
+      ],
+      "steps": [
+        {
+          "start": "p1"
+        },
+        {
+          "deliver": {
+            "to": "wallet",
+            "type": "Reserve",
+            "payment": "p1"
+          }
+        },
+        {
+          "deliver": {
+            "to": "orchestrator",
+            "type": "Reserved",
+            "payment": "p1"
+          }
+        },
+        {
+          "deliver": {
+            "to": "merchant",
+            "type": "Credit",
+            "payment": "p1"
+          }
+        },
+        {
+          "deliver": {
+            "to": "orchestrator",
+            "type": "Credited",
+            "payment": "p1"
+          }
+        },
+        {
+          "crash": "orchestrator"
+        }
+      ]
+    },
+    "witness_properties": [
+      "S1",
+      "S2"
+    ],
+    "searches": [
+      {
+        "payments": 1,
+        "depth": 10,
+        "states": 520328
+      },
+      {
+        "payments": 2,
+        "depth": 8,
+        "states": 926426
+      }
+    ]
+  },
+  "s4": {
+    "correct": false,
+    "broken": [
+      "S2",
+      "S3"
+    ],
+    "witness_length": 5,
+    "witness": {
+      "initial": {
+        "wallets": {
+          "alice": 60
+        },
+        "merchants": {
+          "shop": 0
+        }
+      },
+      "payments": [
+        {
+          "id": "p1",
+          "payer": "alice",
+          "merchant": "shop",
+          "amount": 40
+        },
+        {
+          "id": "p2",
+          "payer": "alice",
+          "merchant": "shop",
+          "amount": 40
+        }
+      ],
+      "steps": [
+        {
+          "start": "p1"
+        },
+        {
+          "deliver": {
+            "to": "wallet",
+            "type": "Reserve",
+            "payment": "p1"
+          }
+        },
+        {
+          "timeout": "p1"
+        },
+        {
+          "start": "p2"
+        },
+        {
+          "duplicate": {
+            "to": "wallet",
+            "type": "Reserve",
+            "payment": "p2"
+          }
+        }
+      ]
+    },
+    "witness_properties": [
+      "S2",
+      "S3"
+    ],
+    "searches": [
+      {
+        "payments": 1,
+        "depth": 10,
+        "states": 398336
+      },
+      {
+        "payments": 2,
+        "depth": 8,
+        "states": 909806
+      }
+    ]
+  }
+}

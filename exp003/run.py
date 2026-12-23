@@ -865,7 +865,15 @@ def main(argv=None):
         help="call the model again for stored timeout and failed cells",
     )
     parser.add_argument("--export", metavar="DIR", help="copy results for publishing")
+    parser.add_argument(
+        "--condition", action="append", choices=CONDITIONS, help="repeatable"
+    )
+    parser.add_argument(
+        "--track", action="append", choices=["code", "design"], help="repeatable"
+    )
     args = parser.parse_args(argv)
+    if (args.condition or args.track) and (args.smoke or args.regrade or args.export):
+        parser.error("--condition and --track only select cells to run")
     if args.smoke and args.out:
         parser.error("--smoke always writes to fresh-smoke/")
     args.out = args.out or str(SMOKE_OUT if args.smoke else HERE / "fresh")
@@ -877,6 +885,13 @@ def main(argv=None):
         return smoke(args.go, args.seed, args.retry_failed)
     cells = matrix()
     random.Random(args.seed).shuffle(cells)
+    # Filtered after the shuffle: the chosen cells keep their order of the full run.
+    cells = [
+        (track, variant, condition)
+        for track, variant, condition in cells
+        if track in (args.track or [track])
+        and condition in (args.condition or [condition])
+    ]
     print(f"model: {model_id()}")
     print(f"effort: {effort_level()}")
     print(f"{len(cells)} cells")

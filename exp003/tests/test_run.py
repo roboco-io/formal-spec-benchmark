@@ -932,3 +932,44 @@ def test_regrade_recomputes_the_derived_values(tmp_path, grader, monkeypatch, la
     assert got["other_exploration"] is False
     assert got["usage"] == usage
     assert got["grade"]["label"] == ("timeout" if label == "timeout" else "missed")
+
+
+def test_condition_filter_selects_10_read_cells(tmp_path, capsys):
+    def listed(*args):
+        assert run.main([*args, "--out", str(tmp_path)]) == 0
+        lines = capsys.readouterr().out.splitlines()
+        cells = [tuple(x.split()) for x in lines if x.startswith(("code ", "design "))]
+        assert f"{len(cells)} cells" in lines
+        return cells
+
+    full = listed()
+    read = listed("--condition", "read")
+    assert sorted(t for t, _, _ in read) == ["code"] * 5 + ["design"] * 5
+    assert read == [c for c in full if c[2] == "read"]  # the order of the full run
+    both = listed("--condition", "read", "--condition", "tla", "--track", "design")
+    assert both == [c for c in full if c[0] == "design" and c[2] in ("read", "tla")]
+    for flag in ["--condition", "--track"]:
+        with pytest.raises(SystemExit) as stopped:
+            run.main([flag, "nope"])
+        assert stopped.value.code == 2
+
+
+def test_filtered_cells_are_skipped_by_full_run(tmp_path, grader, monkeypatch):
+    calls = []
+
+    def agent(prompt, workdir, condition):
+        calls.append(condition)
+        submit_clean(workdir)
+        return reply()
+
+    monkeypatch.setattr(run, "claude", agent)
+    real = run.run_one
+    monkeypatch.setattr(run, "run_one", lambda *c, **k: real(*c, grader=grader, **k))
+    args = ["--go", "--seed", "3", "--out", str(tmp_path)]
+    assert run.main([*args, "--condition", "read"]) == 0
+    assert calls == ["read"] * 10
+    stored = {p: p.read_text() for p in tmp_path.glob("*/result.json")}
+    assert run.main(args) == 0
+    assert len(calls) == 65 and calls.count("read") == 10
+    assert len(list(tmp_path.glob("*/result.json"))) == 65
+    assert all(p.read_text() == text for p, text in stored.items())

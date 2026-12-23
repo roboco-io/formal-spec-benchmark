@@ -22,6 +22,9 @@ pub struct Exploration {
     pub states: usize,
     /// The first, and therefore a shortest, violation.
     pub violation: Option<Witness>,
+    /// The search stopped at the state cap.
+    #[serde(skip)]
+    pub capped: bool,
     /// Every property broken in some visited state.
     #[serde(skip)]
     pub broken: BTreeSet<&'static str>,
@@ -50,17 +53,19 @@ pub fn scenario(payments: usize) -> Schedule {
 /// first violation.
 pub fn explore(variant: &str, payments: usize, depth: usize, stop_at_first: bool) -> Result<Exploration, String> {
     let scenario = scenario(payments);
-    with_variant(
-        variant,
-        &scenario.initial,
-        &scenario.payments,
-        Search { depth, stop_at_first },
-    )
+    let search = Search {
+        depth,
+        stop_at_first,
+        cap: usize::MAX,
+    };
+    with_variant(variant, &scenario.initial, &scenario.payments, search)
 }
 
-struct Search {
-    depth: usize,
-    stop_at_first: bool,
+/// One search as a `Job`. `cap` bounds the number of states.
+pub struct Search {
+    pub depth: usize,
+    pub stop_at_first: bool,
+    pub cap: usize,
 }
 
 /// Every step that applies to the engine, in a fixed order.
@@ -115,6 +120,7 @@ impl Job for Search {
         let mut found = Exploration {
             states: 1,
             violation: None,
+            capped: false,
             broken: BTreeSet::new(),
         };
 
@@ -152,6 +158,10 @@ impl Job for Search {
                         }
                     }
                     found.broken.extend(broken);
+                    if found.states >= self.cap {
+                        found.capped = true;
+                        return found;
+                    }
                     if level < self.depth {
                         trail.push((at, Some(step)));
                         next.push((child, trail.len() - 1));

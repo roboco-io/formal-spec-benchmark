@@ -1,7 +1,11 @@
 //! Payments, messages and the interface that each service implements.
 //!
 //! A service handles one message, one timer or one restart at a time. Such a handling is
-//! atomic. The fields of a service are its durable state.
+//! atomic.
+//!
+//! A service type is `Clone` and `Hash`, and its fields are its whole durable state: two
+//! values with equal fields behave the same. Keep nothing outside them (no statics, thread
+//! locals or shared cells) and use no clock and no randomness.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -72,6 +76,7 @@ pub struct Context<'a> {
 }
 
 impl Context<'_> {
+    /// Puts one message on the network. Its receiver is `kind.receiver()`.
     pub fn send(&mut self, kind: Kind, payment: &Payment) {
         self.outbox.push(Message {
             kind,
@@ -79,11 +84,14 @@ impl Context<'_> {
         });
     }
 
-    /// Arms the timer of a payment. A payment has one timer.
+    /// Arms the timer of a payment. A payment has one timer, so arming an armed timer changes
+    /// nothing. A timer that fires is passed to the orchestrator's `on_timer`; a crash of the
+    /// orchestrator disarms all timers.
     pub fn arm(&mut self, payment: &str) {
         self.timers.insert(payment.to_string());
     }
 
+    /// Disarms the timer of a payment. It changes nothing if the timer is not armed.
     pub fn disarm(&mut self, payment: &str) {
         self.timers.remove(payment);
     }
@@ -104,29 +112,37 @@ pub trait Coordinator: Service {
     /// The client asks to start a payment.
     fn on_start(&mut self, payment: &Payment, ctx: &mut Context);
 
-    /// The name of the state of a started payment.
+    /// `Some` for every payment whose `on_start` has been handled, finished or not, and `None`
+    /// for any other payment. The string is a name of the payment's current state.
     fn state(&self, payment: &str) -> Option<String>;
 }
 
-/// Where the money of one payment is, as one service records it.
+/// Where the money of one payment is, on the side of one service. Each service answers for
+/// its own books only.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Position {
-    /// Nothing is taken or kept.
+    /// The service has none of this payment's money. Wallet: no hold and nothing captured.
+    /// Merchant: no credit from this payment is part of the balance.
     Nothing,
-    /// Set aside, not yet final.
+    /// Wallet only: the amount is in a hold, neither available nor captured.
     Held,
-    /// Captured from the payer, or credited to the merchant.
+    /// Wallet: the amount is captured. Merchant: the amount is credited and part of the balance.
     Transferred,
 }
 
-/// Read access to the books of a service that holds money.
+/// Read access to the books of a service that holds money. The three answers describe the
+/// same books and agree with each other.
 pub trait Ledger: Service {
+    /// Wallet: the available balance of each payer, without held and captured amounts.
+    /// Merchant: the balance of each merchant. Every account given to `new` is listed.
     fn balances(&self) -> &Balances;
 
-    /// Held amounts by account name.
+    /// Wallet: the sum of the amounts that are in a hold now, by payer; a payer without a hold
+    /// may be left out. Merchant: empty.
     fn holds(&self) -> Balances {
         Balances::new()
     }
 
+    /// The position of one payment, by payment id. `Nothing` for an unknown payment.
     fn position(&self, payment: &str) -> Position;
 }

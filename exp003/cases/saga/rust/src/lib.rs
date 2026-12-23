@@ -2,6 +2,7 @@
 
 pub mod check;
 pub mod engine;
+pub mod evaluate;
 pub mod explore;
 pub mod sim;
 
@@ -42,11 +43,23 @@ pub mod s4 {
     pub mod wallet;
 }
 
+/// Service files under evaluation. They name each other as `crate::wallet` and so on.
+#[cfg(feature = "submitted")]
+#[rustfmt::skip] // the folder exists only during an evaluation
+#[path = "../variants/submitted"]
+pub mod submitted {
+    pub mod merchant;
+    pub mod orchestrator;
+    pub mod wallet;
+}
+#[cfg(feature = "submitted")]
+pub use submitted::{merchant, orchestrator, wallet};
+
 use std::collections::BTreeMap;
 use std::hash::Hash;
 
 pub use engine::{Engine, Step, Target};
-pub use sim::{Balances, Coordinator, Kind, Ledger, Payment, Role};
+pub use sim::{Balances, Coordinator, Kind, Ledger, Payment, Position, Role, Service};
 
 pub const VARIANTS: &[&str] = &["c0", "c1", "s1", "s2", "s3", "s4"];
 
@@ -117,6 +130,8 @@ pub fn with_variant<J: Job>(variant: &str, initial: &Initial, payments: &[Paymen
         "s2" => engine!(s2),
         "s3" => engine!(s3),
         "s4" => engine!(s4),
+        #[cfg(feature = "submitted")]
+        "submitted" => engine!(submitted),
         _ => return Err(format!("unknown variant: {variant}")),
     })
 }

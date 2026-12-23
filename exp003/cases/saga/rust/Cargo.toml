@@ -1,3 +1,7 @@
+# Above the first table, so that `package.manifest` does not copy it into a workspace.
+# `submitted` builds the service files in variants/submitted for `evaluate`.
+features.submitted = []
+
 [package]
 name = "saga"
 version = "0.1.0"

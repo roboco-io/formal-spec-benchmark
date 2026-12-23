@@ -1,0 +1,7 @@
+<Project>
+  <ProjectName>Counter</ProjectName>
+  <InputFiles>
+    <PFile>./counter.p</PFile>
+  </InputFiles>
+  <OutputDir>./PGenerated</OutputDir>
+</Project>

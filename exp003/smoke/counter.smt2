@@ -1,0 +1,11 @@
+; Unrolled counter; sat means some step reaches 3.
+(declare-const x0 Int)
+(declare-const x1 Int)
+(declare-const x2 Int)
+(declare-const x3 Int)
+(assert (= x0 0))
+(assert (= x1 (ite (< x0 3) (+ x0 1) x0)))
+(assert (= x2 (ite (< x1 3) (+ x1 1) x1)))
+(assert (= x3 (ite (< x2 3) (+ x2 1) x2)))
+(assert (or (>= x0 3) (>= x1 3) (>= x2 3) (>= x3 3)))
+(check-sat)

@@ -1,0 +1,72 @@
+{
+  "verdict": "violation",
+  "property": "S1",
+  "schedule": {
+    "initial": {
+      "wallets": {
+        "alice": 60
+      },
+      "merchants": {
+        "shop": 0
+      }
+    },
+    "payments": [
+      {
+        "id": "p1",
+        "payer": "alice",
+        "merchant": "shop",
+        "amount": 40
+      }
+    ],
+    "steps": [
+      {
+        "start": "p1"
+      },
+      {
+        "deliver": {
+          "to": "wallet",
+          "type": "Reserve",
+          "payment": "p1"
+        }
+      },
+      {
+        "deliver": {
+          "to": "orchestrator",
+          "type": "Reserved",
+          "payment": "p1"
+        }
+      },
+      {
+        "deliver": {
+          "to": "merchant",
+          "type": "Credit",
+          "payment": "p1"
+        }
+      },
+      {
+        "deliver": {
+          "to": "orchestrator",
+          "type": "Credited",
+          "payment": "p1"
+        }
+      },
+      {
+        "crash": "orchestrator"
+      },
+      {
+        "deliver": {
+          "to": "wallet",
+          "type": "Capture",
+          "payment": "p1"
+        }
+      },
+      {
+        "deliver": {
+          "to": "merchant",
+          "type": "Void",
+          "payment": "p1"
+        }
+      }
+    ]
+  }
+}

@@ -26,6 +26,13 @@ BOUNDS = {
 
 
 def evaluate(crate, target, *args):
+    """Evaluates at the default bounds."""
+    report = evaluate_with_bounds(crate, target, *args)
+    assert report["bounds"] == BOUNDS
+    return report
+
+
+def evaluate_with_bounds(crate, target, *args):
     p = subprocess.run(
         ["cargo", "run", "--quiet", "--release", "--bin", "evaluate"]
         + ["--manifest-path", str(crate / "Cargo.toml"), *args],
@@ -39,7 +46,6 @@ def evaluate(crate, target, *args):
     report = json.loads(p.stdout)
     keys = ["functional", "panic", "violation", "bounds", "states", "bounds_reached"]
     assert list(report) == keys
-    assert report["bounds"] == BOUNDS
     return report
 
 
@@ -122,3 +128,49 @@ def test_workspace_manifest_does_not_name_the_feature():
     import package
 
     assert "submitted" not in package.manifest((CRATE / "Cargo.toml").read_text())
+
+
+def options(variant, *args):
+    return evaluate_with_bounds(CRATE, TARGET, "--", "--variant", variant, *args)
+
+
+def test_default_values_as_options_change_nothing():
+    spelled = "--walks 300 --walk-steps 60 --walk-payments 3 --seed 1"
+    spelled += " --depth1 10 --depth2 8 --state-cap 3000000"
+    assert options("s2", *spelled.split()) == options("s2")
+
+
+@pytest.mark.parametrize("variant", ["s1", "s2", "s3", "s4"])
+def test_walks_alone_find_each_defect(variant):
+    report = options(variant, "--depth1", "0", "--depth2", "0", "--walks", "200000")
+    violation = report["violation"]
+    assert violation["found_by"] == "walk"
+    assert set(violation["properties"]) <= set(TRUTH[variant]["broken"])
+    assert report["bounds"]["walks"] == 200000
+
+
+@pytest.mark.parametrize("seed", ["1", "2"])
+def test_long_mixed_walks_pass_c0(seed):
+    args = "--depth1 0 --depth2 0 --walks 30000 --walk-payments 3 --seed"
+    report = options("c0", *args.split(), seed)
+    assert report["violation"] is None and report["panic"] is None
+
+
+def test_state_cap_is_reported():
+    report = options("c0", "--state-cap", "1000", "--walks", "0")
+    assert report["bounds_reached"] is False
+    assert report["bounds"]["state_cap"] == 1000 and report["states"] == 2000
+
+
+@pytest.mark.parametrize("args", [["--walks"], ["--walks", "x"], ["--nope", "1"]])
+def test_bad_options_are_refused(args):
+    p = subprocess.run(
+        ["cargo", "run", "--quiet", "--release", "--bin", "evaluate"]
+        + ["--manifest-path", str(CRATE / "Cargo.toml"), "--", *args],
+        capture_output=True,
+        text=True,
+        timeout=600,
+        check=False,
+        env=dict(os.environ, CARGO_TARGET_DIR=str(TARGET)),
+    )
+    assert p.returncode == 1 and "usage:" in p.stderr and not p.stdout

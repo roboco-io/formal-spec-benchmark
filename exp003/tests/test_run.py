@@ -973,3 +973,17 @@ def test_filtered_cells_are_skipped_by_full_run(tmp_path, grader, monkeypatch):
     assert len(calls) == 65 and calls.count("read") == 10
     assert len(list(tmp_path.glob("*/result.json"))) == 65
     assert all(p.read_text() == text for p, text in stored.items())
+
+
+def test_variant_option_selects_one_cell_and_rejects_unknown_names(capsys):
+    import pytest
+
+    import run
+
+    args = ["--case", "saga", "--track", "code", "--condition", "read"]
+    assert run.main([*args, "--variant", "s4"]) == 0
+    assert capsys.readouterr().out.splitlines()[2:] == ["1 cells", "code s4 read"]
+    with pytest.raises(SystemExit):
+        run.main([*args, "--variant", "v9"])
+    with pytest.raises(SystemExit):
+        run.main(["--track", "build", "--variant", "s4"])

@@ -942,6 +942,9 @@ def main(argv=None):
         help="repeatable; build cells are selected only by --track build",
     )
     parser.add_argument("--reps", type=int, help="build track: cells per condition")
+    parser.add_argument(
+        "--variant", action="append", help="repeatable; code and design tracks only"
+    )
     args = parser.parse_args(argv)
     build = "build" in (args.track or [])
     if build and set(args.track) != {"build"}:
@@ -956,7 +959,12 @@ def main(argv=None):
         parser.error(f"--condition {wrong[0]} is not a condition of this track")
     if args.reps is not None and (not build or args.reps < 1):
         parser.error("--reps needs --track build and a number from 1")
-    selects = args.condition or (args.track and not build) or args.reps
+    if args.variant and build:
+        parser.error("--variant does not apply to the build track")
+    unknown = [v for v in args.variant or [] if v not in spec["variants"]]
+    if unknown:
+        parser.error(f"--variant {unknown[0]} is not a variant of case {args.case}")
+    selects = args.condition or (args.track and not build) or args.reps or args.variant
     if selects and (args.smoke or args.regrade or args.export):
         parser.error("--condition, --track and --reps only select cells to run")
     if args.smoke and args.out:
@@ -980,6 +988,7 @@ def main(argv=None):
         for track, variant, condition in cells
         if track in (args.track or [track])
         and condition in (args.condition or [condition])
+        and variant in (args.variant or [variant])
     ]
     print(f"model: {model_id()}")
     print(f"effort: {effort_level()}")

@@ -1,0 +1,30 @@
+.scroll {
+  overflow-x: auto;
+  margin: 16px 0;
+}
+.scroll table { font-size: 14px; line-height: 1.6; }
+.scroll th, .scroll td {
+  padding: 9px;
+  text-align: left;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+  white-space: nowrap;
+}
+.scroll .num { text-align: right; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.tile {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+}
+.tile .n { font-size: 26px; color: var(--link); font-weight: 700; }
+.note, .tile .d { color: var(--muted); font-size: 14px; }
+.pill { color: var(--link); }
+.part { color: var(--orange); }
+@media (max-width: 620px) {
+  .tiles { grid-template-columns: 1fr; }
+}

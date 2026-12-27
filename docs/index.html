@@ -1,37 +1,26 @@
 <!doctype html>
 <html lang="ko">
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <link rel="icon" href="favicon.svg" />
-  <title>형식 명세 벤치마크 · Roboco</title>
-  <meta name="color-scheme" content="light dark" />
-  <meta
-    name="description"
-    content="9개 LLM의 TLA+와 SMT-LIB 판정식 생성 결과를 추론 강도별로 비교합니다."
-  />
-  <meta property="og:type" content="website" />
-  <meta property="og:locale" content="ko_KR" />
-  <meta property="og:title" content="형식 명세 벤치마크 · Roboco" />
-  <meta
-    property="og:description"
-    content="9개 모델, 36개 조합의 첫 시도와 수정 후 통과율을 비교합니다."
-  />
-  <meta property="og:url" content="https://roboco.io/formal-spec-benchmark/" />
-  <meta
-    property="og:image"
-    content="https://roboco.io/formal-spec-benchmark/thumbnail.png?v=9"
-  />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta
-    property="og:image:alt"
-    content="형식 명세 벤치마크 결과. 첫 시도 33개, 수정 후 36개 조합 통과"
-  />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta
-    name="twitter:image"
-    content="https://roboco.io/formal-spec-benchmark/thumbnail.png?v=9"
-  />
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="favicon.svg">
+  <title>AI는 은행 규칙을 얼마나 잘 지킬까요? · Roboco</title>
+  <meta name="description" content="계좌 신청과 결제를 예로 들어 검사 방법, AI의 답변, 오류를 찾는 도구를 차례로 비교합니다.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="AI는 은행 규칙을 얼마나 잘 지킬까요? · Roboco">
+  <meta property="og:description" content="계좌 신청과 결제를 예로 들어 검사 방법, AI의 답변, 오류를 찾는 도구를 차례로 비교합니다.">
+  <meta property="og:url" content="https://roboco.io/formal-spec-benchmark/">
+  <meta property="og:image" content="https://roboco.io/formal-spec-benchmark/images/exp002.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="모래시계를 사이에 두고 같은 퍼즐을 푸는 두 로봇">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AI는 은행 규칙을 얼마나 잘 지킬까요? · Roboco">
+  <meta name="twitter:description" content="계좌 신청과 결제를 예로 들어 검사 방법, AI의 답변, 오류를 찾는 도구를 차례로 비교합니다.">
+  <meta name="twitter:image" content="https://roboco.io/formal-spec-benchmark/images/exp002.jpg">
+  <meta name="twitter:image:alt" content="모래시계를 사이에 두고 같은 퍼즐을 푸는 두 로봇">
   <script>
     try {
       const saved = localStorage.getItem("roboco-spec-theme");
@@ -39,16 +28,20 @@
         document.documentElement.dataset.theme = saved;
     } catch {}
   </script>
-  <link rel="stylesheet" href="style.css?v=7" />
+  <link rel="stylesheet" href="style.css?v=8" />
+</head>
+<body>
   <header>
-    <a class="brand" href="./"
+    <a class="brand" href="https://roboco.io/"
       ><img src="roboco-logo.svg" alt="로보코" width="58" height="45" />
       Research</a
     >
     <nav aria-label="벤치마크">
-      <a href="./" aria-current="page">실험 해설</a>
-      <a href="results.html">결과 데이터</a>
-      <a href="exp003/">EXP-003 중간 보고</a>
+      <a href="./" aria-current="page">전체 실험</a>
+      <a href="exp001/">EXP-001</a>
+      <a href="exp002/">EXP-002</a>
+      <a href="exp003/">EXP-003</a>
+      <a href="results.html">데이터</a>
     </nav>
     <div class="links">
       <a href="https://github.com/roboco-io/formal-spec-benchmark">GitHub ↗</a>
@@ -61,175 +54,46 @@
   </header>
   <script src="theme.js"></script>
 
-  <main class="report">
+  <main class="report overview">
     <article>
-      <div class="kicker">형식 명세 벤치마크　·　EXP-002　·　2026.12.22</div>
-      <h1>추론 강도를 높이면 첫 답변이 더 정확할까?</h1>
-      <p class="lead">
-        18건 중 첫 답변으로 통과한 건수는
-        <strong>low에서 16건, high에서 17건</strong>이었습니다. 수정을 허용하자
-        두 설정 모두 18건을 통과했습니다. 그렇다면 처음부터 추론 강도를 높이는
-        편이 더 빨랐을까요?
-      </p>
-      <p>
-        GPT·Claude·Gemini 계열 모델 9개에 계좌 심사 규칙 7개를 영어로 주고, 두
-        형식 언어(SMT-LIB, TLA+)로 판정식을 작성하게 했습니다. 모델과 언어가
-        같은 18개 조합을 낮은 추론 강도(low)와 높은 추론 강도(high)로 한 번씩
-        실행했습니다.
-      </p>
-      <p>
-        지정한 문법을 지키고 6,912가지 입력을 모두 맞혀야 통과입니다. 실패하면
-        검증 결과를 알려 주고 최대 두 번 더 시도하게 했습니다.
-      </p>
-      <div class="jump">
-        <a class="primary" href="results.html">언어별 결과 비교하기 →</a
-        ><a href="#method" id="method-link">실험 방법 보기 ↓</a>
-      </div>
-      <h2>두 언어에서 결과가 엇갈렸습니다</h2>
-      <p>
-        SMT-LIB에서는 GPT-6 Sol과 Claude Fable 5.2가 low에서 한 번 이상 고쳤고,
-        high에서는 곧바로 통과했습니다. TLA+에서는 반대였습니다. low에서 아홉
-        모델이 모두 통과했지만, high에서 GPT-6 Luna가 논리식의 괄호를
-        빠뜨렸습니다.
-      </p>
-      <figure id="first-pass">
-        <figcaption>
-          첫 답변으로 통과한 모델 수 <span>언어별 9개 모델</span>
-        </figcaption>
-        <div id="languages"></div>
-        <p class="key">
-          ✓ 첫 답변 통과　↻ 수정 후 통과　·　칸을 누르면 실행 기록이 열립니다.
-        </p>
-      </figure>
-      <h2>첫 답변이 빨라도 최종 답변은 늦을 수 있습니다</h2>
-      <p>
-        GPT-6 Sol이 SMT-LIB 식을 처음 작성하는 데 low에서 5.93초가 걸렸습니다.
-        닫는 괄호가 하나 빠졌고, 두 번째 답은 문법을 통과했지만 42개 입력에서
-        틀렸습니다. 반례를 보고 세 번째에 통과하기까지
-        <strong>총 22.97초</strong>가 걸렸습니다.
-      </p>
-      <p>
-        high에서는 첫 답변이 나오기까지 13.61초가 걸렸지만 그대로 통과했습니다.
-        수정 시간까지 합치면 high가 9.36초 빨랐고 출력 토큰도 547개에서 523개로
-        줄었습니다.
-      </p>
-      <a class="evidence" href="results.html?lang=smt&amp;model=gpt-6-sol"
-        >GPT-6 Sol의 두 실행 비교 →</a
-      >
-      <h2>수정이 필요 없을 때는 어땠을까요?</h2>
-      <p>
-        같은 모델과 언어로 짝지은 18쌍 중 15쌍은 low와 high가 모두 첫 시도에
-        통과했습니다. 이 중
-        <strong>13쌍은 high가 더 오래 걸렸습니다.</strong> 차이의 크기는 모델에
-        따라 달랐습니다.
-      </p>
-      <p>
-        가령 TLA+에서 Gemini Carbon은 low 8.85초, high 79.63초였습니다. 반면
-        GPT-6.2 Astra는 low 8.86초, high 8.37초로 두 설정의 차이가
-        0.49초였습니다. 네 답변 모두 6,912개 입력을 정확히 판정했습니다.
-      </p>
-      <a
-        class="evidence"
-        href="results.html?lang=tla&amp;model=gemini-4-carbon,gpt-6.2-astra"
-        >Carbon과 Astra의 TLA+ 기록 비교 →</a
-      >
-      <h2>형식 위반도 첫 시도 실패로 집계했습니다</h2>
-      <p>
-        Claude Fable 5.2가 low에서 만든 첫 SMT-LIB 식에는 허용 목록에 없는 상수
-        <code>false</code>가 들어갔습니다. 형식 검사에서 탈락했지만, 이 식을
-        Z3에서 별도로 실행하자 6,912건이 모두 정답이었습니다. 이 실험의
-        통과율에는 업무 규칙을 이해하는 능력과 출력 제약을 따르는 능력이 함께
-        반영됩니다.
-      </p>
-      <a
-        class="evidence"
-        href="results.html?lang=smt&amp;model=claude-fable-5-2"
-        >Fable의 수정 전후 기록 보기 →</a
-      >
-      <h2>이 결과를 어떻게 활용할까요?</h2>
-      <p>
-        검증기로 오답을 바로 확인할 수 있다면, 먼저 low로 시도하고 실패한
-        경우에만 재시도하는 방식과 처음부터 high를 쓰는 방식을 비교해 볼
-        만합니다. 이때는 첫 답변 시간보다
-        <strong>통과할 때까지 걸린 누적 시간과 출력 토큰</strong>을 함께 보는
-        편이 유용합니다.
-      </p>
-      <p>
-        이번 실험은 한 문제를 36개 조합에서 한 번씩 실행했습니다. 실행 시간에는
-        도구와 네트워크 상태도 영향을 줍니다. 이 결과만으로 모델 순위를 매기거나
-        다른 과제에서도 같은 차이가 난다고 단정하기 어렵습니다.
-      </p>
-      <details id="method">
-        <summary>계좌 심사 예시와 채점 방법</summary>
-        <div class="example">
-          <h2>두 규칙에 동시에 해당하면 어떤 결과가 맞을까요?</h2>
-          <p>
-            기존 계좌가 있고 본인 확인 번호도 빠졌다면, 우선순위가 높은 ‘계좌
-            중복’을 반환해야 합니다. ‘기존 계좌 있음’을 해제해 보세요.
-          </p>
-          <div class="inputs">
-            <label
-              ><input type="checkbox" id="duplicate" checked /> 기존 계좌
-              있음</label
-            >
-            <label
-              ><input type="checkbox" id="noid" checked /> 본인 확인 번호
-              누락</label
-            >
-            <output id="decision" for="duplicate noid"
-              >정답 1 · 계좌 중복</output
-            >
-          </div>
+      <div class="kicker">ROBOCO RESEARCH · 형식 명세 벤치마크</div>
+      <h1>AI는 은행 규칙을 얼마나 잘 지킬까요?</h1>
+      <p class="lead">“같은 결제 요청이 두 번 와도 돈은 한 번만 빼세요.” 사람이 읽으면 간단한 규칙입니다. 컴퓨터가 이 규칙을 지켰는지 어떻게 확인할 수 있을까요?</p>
+      <p>먼저 규칙을 컴퓨터가 검사할 수 있도록 정확한 식으로 적습니다. 이를 <strong>형식 명세</strong>라고 합니다. 예를 들어 같은 결제 번호로 돈이 두 번 빠진 기록을 찾으면, 이 규칙이 깨졌다는 증거가 됩니다.</p>
+      <p>세 실험에서는 무엇을 검사해야 하는지, AI가 규칙을 식으로 잘 옮기는지, 검사 도구가 AI의 오류 찾기에 도움이 되는지 차례로 살펴봅니다. 모두 실험용으로 만든 사례입니다.</p>
+      <a class="study" href="exp001/">
+        <img class="cover" src="images/exp001.jpg" width="1200" height="630" alt="모든 신청서에 거절 도장을 찍는 로봇과 조건을 갖춘 신청서를 든 학생">
+        <div>
+          <span>EXP-001 · 검사 방법</span>
+          <h2>모두 거절한 로봇이 검사를 통과한 이유는 뭘까요?</h2>
+          <p>승인한 신청만 검사하면 오류 3개 중 1개를 찾았습니다. 모든 신청을 정답과 비교하자 3개를 모두 찾았습니다.</p>
+          <span>보고서 읽기 →</span>
         </div>
-        <p>
-          아래 순서대로 검사해 처음 해당하는 항목의 번호를 반환합니다. 해당
-          항목이 없으면 0(승인)입니다. 위 예시에서는 3~7번 조건이 모두
-          거짓입니다.
-        </p>
-        <ol>
-          <li>신청 건을 포함해 계좌가 2개 이상입니다.</li>
-          <li>본인 확인 번호가 없습니다.</li>
-          <li>거래나 배당이 발생한 뒤 변경을 신청했습니다.</li>
-          <li>원천징수 없이 배당을 받았습니다.</li>
-          <li>
-            원천징수 대상 배당을 받았지만 비례 배분 방식을 사용하지 않았습니다.
-          </li>
-          <li>계좌를 이관했는데 이관 정보가 일치하지 않습니다.</li>
-          <li>
-            원천징수 대상이 아닌데 납부액이 있거나, 환급액이 납부액보다 큽니다.
-          </li>
-        </ol>
-        <p>
-          계좌 수(1~3), 예·아니요로 답하는 조건 8개, 납부액과 환급액(각 0~2)을
-          조합하면 3 × 2⁸ × 3 × 3 = 6,912가지입니다. 실제 고객 정보는 사용하지
-          않았습니다.
-        </p>
-        <p>
-          모델은 지정된 입력, 정수, 괄호와 허용된 연산자만 쓸 수 있습니다. Z3로
-          SMT-LIB 식을, TLC로 TLA+ 식을 실행해 별도로 작성한 정답표와
-          대조했습니다. 결과가 하나라도 다르면 틀린 건수와 첫 오답 사례를
-          전달했습니다.
-        </p>
-        <p>
-          <a
-            href="https://github.com/roboco-io/formal-spec-benchmark/blob/main/exp002/prompt.txt"
-            >영문 지시문 ↗</a
-          >
-          ·
-          <a
-            href="https://github.com/roboco-io/formal-spec-benchmark/blob/main/exp002/verify.py"
-            >채점 코드 ↗</a
-          >
-        </p>
-      </details>
-      <footer>
-        <a class="primary" href="results.html?lang=all">전체 36개 기록 보기 →</a
-        ><a href="https://github.com/roboco-io/formal-spec-benchmark#readme"
-          >실험 문서 ↗</a
-        >
-      </footer>
+      </a>
+      <a class="study" href="exp002/">
+        <img class="cover" src="images/exp002.jpg" width="1200" height="630" alt="모래시계를 사이에 두고 같은 퍼즐을 푸는 두 로봇">
+        <div>
+          <span>EXP-002 · AI의 답변과 시간</span>
+          <h2>AI가 더 깊이 생각하면 첫 답이 더 정확할까요?</h2>
+          <p>AI 9종에 같은 문제를 냈습니다. 첫 답변은 낮은 설정에서 18건 중 16건, 높은 설정에서 17건이 통과했습니다.</p>
+          <span>보고서 읽기 →</span>
+        </div>
+      </a>
+      <a class="study" href="exp003/">
+        <img class="cover" src="images/exp003.jpg" width="1200" height="630" alt="두 방향에서 같은 모양의 동전이 도착하자 장부 앞에서 고민하는 로봇">
+        <div>
+          <span>EXP-003 · 결제 오류 찾기 · 중간 보고</span>
+          <h2>AI가 결제 오류를 찾을 때 검사 도구가 도움이 될까요?</h2>
+          <p>같은 결제 오류를 Haiku 5.5가 도구 없이 11번 중 8번 찾았습니다. 도구를 썼을 때는 어떻게 달라졌을까요?</p>
+          <span>보고서 읽기 →</span>
+        </div>
+      </a>
+      <footer><a href="results.html">EXP-002 실행 기록 36개 보기 →</a></footer>
     </article>
   </main>
-  <script src="data.js?v=11"></script>
-  <script src="report.js"></script>
+  <script>
+    if (location.hash === "#method") location.replace("exp002/#method");
+    if (/^#(?:run|note)-/.test(location.hash)) location.replace("exp002/" + location.hash);
+  </script>
+</body>
 </html>

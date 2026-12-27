@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="../favicon.svg">
+  <title>모두 거절한 로봇이 검사를 통과한 이유는 뭘까요? · Roboco</title>
+  <meta name="description" content="승인한 신청만 검사하면 오류 3개 중 1개를 찾았습니다. 모든 신청을 정답과 비교하자 3개를 모두 찾았습니다.">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="모두 거절한 로봇이 검사를 통과한 이유는 뭘까요? · Roboco">
+  <meta property="og:description" content="승인한 신청만 검사하면 오류 3개 중 1개를 찾았습니다. 모든 신청을 정답과 비교하자 3개를 모두 찾았습니다.">
+  <meta property="og:url" content="https://roboco.io/formal-spec-benchmark/exp001/">
+  <meta property="og:image" content="https://roboco.io/formal-spec-benchmark/images/exp001.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="모든 신청서에 거절 도장을 찍는 로봇과 조건을 갖춘 신청서를 든 학생">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="모두 거절한 로봇이 검사를 통과한 이유는 뭘까요? · Roboco">
+  <meta name="twitter:description" content="승인한 신청만 검사하면 오류 3개 중 1개를 찾았습니다. 모든 신청을 정답과 비교하자 3개를 모두 찾았습니다.">
+  <meta name="twitter:image" content="https://roboco.io/formal-spec-benchmark/images/exp001.jpg">
+  <meta name="twitter:image:alt" content="모든 신청서에 거절 도장을 찍는 로봇과 조건을 갖춘 신청서를 든 학생">
+  <script>
+    try {
+      const saved = localStorage.getItem("roboco-spec-theme");
+      if (["light", "dark"].includes(saved))
+        document.documentElement.dataset.theme = saved;
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="../style.css?v=8" />
+</head>
+<body>
+  <header>
+    <a class="brand" href="https://roboco.io/"
+      ><img src="../roboco-logo.svg" alt="로보코" width="58" height="45" />
+      Research</a
+    >
+    <nav aria-label="벤치마크">
+      <a href="../">전체 실험</a>
+      <a href="../exp001/" aria-current="page">EXP-001</a>
+      <a href="../exp002/">EXP-002</a>
+      <a href="../exp003/">EXP-003</a>
+      <a href="../results.html">데이터</a>
+    </nav>
+    <div class="links">
+      <a href="https://github.com/roboco-io/formal-spec-benchmark">GitHub ↗</a>
+      <select id="theme" aria-label="화면 테마">
+        <option value="system">시스템</option>
+        <option value="light">라이트</option>
+        <option value="dark">다크</option>
+      </select>
+    </div>
+  </header>
+  <script src="../theme.js"></script>
+
+  <main class="report">
+    <article>
+      <div class="kicker">형식 명세 벤치마크 · EXP-001</div>
+      <h1>모두 거절한 로봇이 검사를 통과한 이유는 뭘까요?</h1>
+      <img class="cover" src="../images/exp001.jpg" width="1200" height="630" alt="모든 신청서에 거절 도장을 찍는 로봇과 조건을 갖춘 신청서를 든 학생">
+      <p class="lead">은행 로봇이 신청서 16장에 모두 거절 도장을 찍었습니다. 그런데 검사 결과는 ‘통과’였습니다. 검사에서 무엇을 빠뜨렸을까요?</p>
+      <h2>승인한 신청서만 살펴봤습니다</h2>
+      <p>첫 번째 검사(<code>safe</code>)는 “승인하면 안 되는 신청을 승인했나요?”라고 묻습니다. 로봇이 한 건도 승인하지 않았으니 이 질문에는 ‘아니요’가 맞습니다. 하지만 계좌가 처음이고 번호도 적었으며 변경 요청도 없는 사람까지 거절했습니다.</p>
+      <p>두 번째 검사(<code>full</code>)는 신청서 한 장씩 정답과 대조합니다. 승인해야 하는지, 잠시 보류해야 하는지, 어떤 이유로 거절해야 하는지까지 확인합니다. 이 검사로는 <strong>16장 중 8장</strong>에서 잘못된 판정을 찾았습니다.</p>
+      <h2>세 가지 실수를 하나씩 넣어 봤습니다</h2>
+      <p>아래 숫자는 각 검사가 잘못을 찾아낸 신청서 수입니다. 매번 같은 16가지 경우를 검사했습니다.</p>
+      <div class="checks">
+        <table>
+          <thead><tr><th>로봇의 행동</th><th>승인만 검사</th><th>모두 검사</th></tr></thead>
+          <tbody>
+            <tr><td>규칙대로 처리했습니다.</td><td>0장</td><td>0장</td></tr>
+            <tr><td>첫 계좌도 중복이라며 거절했습니다.</td><td>0장</td><td>8장</td></tr>
+            <tr><td>중복보다 번호 누락을 먼저 확인했습니다.</td><td>0장</td><td>4장</td></tr>
+            <tr><td>거래나 배당 뒤에도 변경을 허용했습니다.</td><td>1장</td><td>1장</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h2>확인 순서도 중요합니다</h2>
+      <p>이미 계좌가 있는 사람이 번호를 빼고 신청했다고 해 봅시다. 이 실험에서는 계좌 중복을 먼저 확인하므로 정답은 ‘중복 거절’입니다. 번호부터 확인하면 ‘보류’가 됩니다. 둘 다 승인은 아니어서 첫 번째 검사는 이 차이를 놓칩니다.</p>
+      <p>검사 도구 두 가지(TLC와 Z3) 모두 승인만 검사할 때는 <strong>실수 3가지 중 1가지</strong>, 모든 판정을 검사할 때는 <strong>3가지 전부</strong>를 찾았습니다. 여기서는 검사할 질문을 바꾼 효과를 살펴봤습니다. 두 도구의 속도는 비교하지 않았습니다.</p>
+      <details><summary>16가지 경우는 어떻게 만들었나요?</summary>
+        <p>기존 계좌가 있는지, 번호를 적었는지, 변경을 요청했는지, 올해 거래나 배당이 있었는지 물었습니다. 네 질문에 각각 ‘예’ 또는 ‘아니요’로 답하면 2 × 2 × 2 × 2 = 16가지입니다.</p>
+        <p>중복이면 거절하고, 번호가 없으면 보류합니다. 올해 거래나 배당이 있는데 변경을 요청하면 거절합니다. 앞에서부터 처음 해당하는 규칙 하나만 적용하고, 어디에도 해당하지 않으면 승인합니다.</p>
+        <a href="https://github.com/roboco-io/formal-spec-benchmark/blob/main/EXP001.md">실험 방법과 원자료 ↗</a>
+      </details>
+      <footer><a href="../">전체 실험</a><a href="../exp002/">다음 실험 · AI의 답변과 시간 →</a></footer>
+    </article>
+  </main>
+</body>
+</html>

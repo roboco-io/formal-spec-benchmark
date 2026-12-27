@@ -1,7 +1,7 @@
 // Each mark represents one of the nine models, in the same order for both efforts.
 el("languages").innerHTML = ["SMT-LIB", "TLA+"]
   .map((language) => {
-    const link = "results.html?lang=" + (language === "TLA+" ? "tla" : "smt");
+    const link = "../results.html?lang=" + (language === "TLA+" ? "tla" : "smt");
     return `<div><a href="${link}">${language} 데이터 →</a>${["low", "high"]
       .map((e) => {
         const rows = trials
@@ -20,7 +20,7 @@ window.addEventListener("hashchange", showMethod);
 // Keep shared links from the earlier dashboard working.
 const legacy = location.hash.match(/^#(?:run|note)-(.+)$/);
 if (legacy && trials.some((r) => r.path === legacy[1]))
-  location.replace("results.html?run=" + encodeURIComponent(legacy[1]));
+  location.replace("../results.html?run=" + encodeURIComponent(legacy[1]));
 function exampleDecision() {
   el("decision").textContent = el("duplicate").checked
     ? "정답 1 · 계좌 중복"
